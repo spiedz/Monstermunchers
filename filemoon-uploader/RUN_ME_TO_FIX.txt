@@ -1,0 +1,90 @@
+═══════════════════════════════════════════════════════════════════
+  🚀 ONE-CLICK FIX FOR AUTO-DISCOVERY BUG
+═══════════════════════════════════════════════════════════════════
+
+OPTION 1: FULLY AUTOMATED (RECOMMENDED) ⭐
+───────────────────────────────────────────────────────────────────
+
+Right-click on this file and select "Run with PowerShell":
+   
+   📄 upload-and-fix.ps1
+
+This will automatically:
+   ✅ Upload all fixes
+   ✅ Delete failed videos  
+   ✅ Clean disk space
+   ✅ Run auto-discovery
+   ✅ Restart service
+
+───────────────────────────────────────────────────────────────────
+
+OPTION 2: UPLOAD ONLY
+───────────────────────────────────────────────────────────────────
+
+If you want to upload files first and run manually later:
+
+Right-click and "Run with PowerShell":
+   
+   📄 upload-fixes.ps1
+
+Then SSH and run:
+   ssh root@91.98.78.170
+   cd /opt/filemoon-uploader
+   ./cleanup-and-rediscover.sh
+
+───────────────────────────────────────────────────────────────────
+
+OPTION 3: MANUAL COMMANDS
+───────────────────────────────────────────────────────────────────
+
+Copy-paste this ONE command into PowerShell or Command Prompt:
+
+scp src\tvShowHelper.js root@91.98.78.170:/opt/filemoon-uploader/src/ && scp cleanup-and-rediscover.sh root@91.98.78.170:/opt/filemoon-uploader/ && ssh root@91.98.78.170 "cd /opt/filemoon-uploader && chmod +x cleanup-and-rediscover.sh && ./cleanup-and-rediscover.sh"
+
+───────────────────────────────────────────────────────────────────
+
+⚠️  TROUBLESHOOTING
+───────────────────────────────────────────────────────────────────
+
+If PowerShell won't run scripts:
+1. Open PowerShell as Administrator
+2. Run: Set-ExecutionPolicy RemoteSigned
+3. Type: Y and press Enter
+4. Try running the script again
+
+If scp/ssh commands not found:
+- Install OpenSSH: Settings → Apps → Optional Features → Add OpenSSH Client
+
+If connection refused:
+- Check VPS IP is correct: 91.98.78.170
+- Check SSH is running on VPS
+
+───────────────────────────────────────────────────────────────────
+
+📊 VERIFY IT WORKED
+───────────────────────────────────────────────────────────────────
+
+1. Open browser: http://91.98.78.170:3001/queue.html
+2. Check for new movies in "queued" status
+3. Watch logs: ssh root@91.98.78.170 "pm2 logs filemoon-uploader"
+
+You should see:
+   ✅ 10 new movies added
+   ✅ All failed videos gone
+   ✅ No more "9 Songs" type errors
+
+───────────────────────────────────────────────────────────────────
+
+💡 WHAT WAS FIXED
+───────────────────────────────────────────────────────────────────
+
+1. tvShowHelper.js - Fixed regex to prevent "9 Songs" false positive
+2. Deleted all ~50 failed videos with validation errors
+3. Cleaned up disk space (old downloads deleted)
+4. Enabled auto-discovery with optimal settings
+5. Added 10 new popular movies to queue
+
+───────────────────────────────────────────────────────────────────
+
+🎯 CHOOSE YOUR METHOD AND GO!
+═══════════════════════════════════════════════════════════════════

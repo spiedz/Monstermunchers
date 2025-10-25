@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MonsterMunchers API Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .container {
+            background: white;
+            color: #333;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #667eea;
+            margin-top: 0;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 MonsterMunchers API Test</h1>
+        <p>Testing FileMoon public API accessibility from production.</p>
+        
+        <button onclick="testMoviesEndpoint()">Test Movies API</button>
+        <button onclick="runAllTests()">🚀 Run All Tests</button>
+        
+        <div id="results"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://91.98.78.170:3001/api/public';
+        const resultsDiv = document.getElementById('results');
+
+        function showResult(type, title, message) {
+            resultsDiv.innerHTML += `
+                <div class="result ${type}">
+                    <strong>${title}</strong>\n${message}
+                </div>
+            `;
+        }
+
+        async function testMoviesEndpoint() {
+            resultsDiv.innerHTML = '<div class="result info">Testing...<div class="loading"></div></div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/movies`);
+                const data = await response.json();
+                
+                showResult('success', '✅ SUCCESS', 
+                    `API is accessible!\nTotal movies: ${data.total}\nFirst movie: ${data.movies[0].title}`);
+            } catch (error) {
+                const isCORS = error.toString().includes('CORS') || 
+                              error.toString().includes('Failed to fetch');
+                
+                if (isCORS) {
+                    showResult('error', '❌ CORS ERROR', 
+                        `Browser blocked the request!\n\nFIX:\n1. SSH: ssh root@91.98.78.170\n2. cd ~/filemoon-uploader\n3. nano src/public-api.js\n4. Change: app.use(cors())\n5. To: app.use(cors({ origin: '*' }))\n6. Save and run: pm2 restart all`);
+                } else {
+                    showResult('error', '❌ ERROR', error.toString());
+                }
+            }
+        }
+
+        async function runAllTests() {
+            resultsDiv.innerHTML = '<h3>Running tests...</h3>';
+            
+            showResult('info', '🔄 Test 1: Movies', 'Testing...');
+            try {
+                const r1 = await fetch(`${API_BASE}/movies`);
+                const d1 = await r1.json();
+                showResult('success', '✅ Movies API', `${d1.total} movies available`);
+            } catch (e) {
+                showResult('error', '❌ Movies API', 'CORS ERROR - See fix above');
+                return;
+            }
+            
+            await new Promise(r => setTimeout(r, 500));
+            
+            showResult('info', '🔄 Test 2: Specific Movie', 'Testing The Batman...');
+            try {
+                const r2 = await fetch(`${API_BASE}/video/414906`);
+                const d2 = await r2.json();
+                showResult('success', '✅ Specific Movie', `${d2.title}\nEmbed: ${d2.embed_url}`);
+            } catch (e) {
+                showResult('error', '❌ Specific Movie', 'CORS ERROR');
+            }
+            
+            showResult('info', '📊 Complete', 'If all passed, MonsterMunchers source will work!');
+        }
+
+        window.onload = () => {
+            resultsDiv.innerHTML = '<div class="result info"><strong>Click a button to test</strong></div>';
+        };
+    </script>
+</body>
+</html>
+
+

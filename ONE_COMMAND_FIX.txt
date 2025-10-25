@@ -1,0 +1,146 @@
+═══════════════════════════════════════════════════════════════════════════════
+  ONE-COMMAND FIX: Remove All Failed & Run Auto-Discovery
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 1: SSH into VPS and run this ONE command:
+-------------------------------------------------------------------------------
+
+ssh root@91.98.78.170 'cd /opt/filemoon-uploader && sqlite3 server/database/videos.db "DELETE FROM videos WHERE status='\'failed\''; DELETE FROM logs WHERE video_id NOT IN (SELECT id FROM videos); SELECT '\''Deleted '\'' || changes() || '\'' failed videos'\'' as result;" && cat > auto-discovery-config.json << '\''EOF'\''
+{
+  "enabled": true,
+  "movies_per_run": 10,
+  "min_vote_average": 7.0,
+  "min_vote_count": 1000,
+  "priority": 5,
+  "bypass_torrent_search": true,
+  "include_year_in_title": true,
+  "prefer_classic_movies": false,
+  "max_pages": 50
+}
+EOF
+echo "✅ Auto-discovery enabled!" && python3 auto-movie-discovery-bypass.py'
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  ALTERNATIVE: Step-by-Step Commands (if one-liner fails)
+═══════════════════════════════════════════════════════════════════════════════
+
+# Connect to VPS
+ssh root@91.98.78.170
+
+# Navigate to project
+cd /opt/filemoon-uploader
+
+# Delete all failed videos
+sqlite3 server/database/videos.db << 'EOF'
+DELETE FROM videos WHERE status = 'failed';
+DELETE FROM logs WHERE video_id NOT IN (SELECT id FROM videos);
+SELECT 'Deleted ' || changes() || ' failed videos' as result;
+EOF
+
+# Enable auto-discovery
+cat > auto-discovery-config.json << 'EOF'
+{
+  "enabled": true,
+  "movies_per_run": 10,
+  "min_vote_average": 7.0,
+  "min_vote_count": 1000,
+  "priority": 5,
+  "bypass_torrent_search": true,
+  "include_year_in_title": true,
+  "prefer_classic_movies": false,
+  "max_pages": 50
+}
+EOF
+
+# Run auto-discovery
+python3 auto-movie-discovery-bypass.py
+
+# Check results
+sqlite3 server/database/videos.db "SELECT status, COUNT(*) FROM videos GROUP BY status;"
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  VERIFY RESULTS
+═══════════════════════════════════════════════════════════════════════════════
+
+# Check queue status
+curl -s http://91.98.78.170:3001/api/stats -H "X-API-Key: monstermunchers_secret_2025" | jq
+
+# Check recent additions
+sqlite3 /opt/filemoon-uploader/server/database/videos.db << 'EOF'
+SELECT id, title, type, status 
+FROM videos 
+WHERE created_at > datetime('now', '-10 minutes')
+ORDER BY id DESC 
+LIMIT 10;
+EOF
+
+# Watch logs
+pm2 logs filemoon-uploader --lines 30
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  EXPECTED OUTPUT
+═══════════════════════════════════════════════════════════════════════════════
+
+After running the command, you should see:
+
+1. "Deleted X failed videos" (where X is the number of failed videos)
+2. "✅ Auto-discovery enabled!"
+3. Auto-discovery script output showing:
+   - Found X movies already in database
+   - Discovering popular movies from TMDB...
+   - [1/10] Movie Title (Year)
+   - [SUCCESS] Added to queue (torrent search bypassed)!
+   - Successfully added: 10
+   - Failed: 0
+
+4. Final queue status showing new movies in "queued" or "pending_search" status
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  TROUBLESHOOTING
+═══════════════════════════════════════════════════════════════════════════════
+
+IF NO MOVIES ARE ADDED:
+- All popular movies might already be in database
+- Lower min_vote_average: Change 7.0 to 6.5 in config
+- Check auto-discovery logs for errors
+
+IF MOVIES FAIL IMMEDIATELY:
+- Check disk space: df -h /opt
+- Run cleanup: find /opt/filemoon-uploader/server/torrents -type f -mtime +1 -delete
+- Check seedbox connection
+
+IF "9 SONGS" ERROR RETURNS:
+- The tvShowHelper.js fix wasn't applied
+- Manually update the file (see AUTO_DISCOVERY_BUG_FIXES.md)
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  MONITOR PROGRESS
+═══════════════════════════════════════════════════════════════════════════════
+
+# Real-time queue monitoring
+watch -n 5 'curl -s http://91.98.78.170:3001/api/stats -H "X-API-Key: monstermunchers_secret_2025" | jq'
+
+# Or open in browser
+http://91.98.78.170:3001/queue.html
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  IMPORTANT NOTES
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ Movies will be added with "pending_search" status (torrent search bypassed)
+✅ They will automatically process when seedbox finds torrents
+✅ No duplicate movies will be added (TMDB ID check prevents this)
+✅ All failed videos are permanently deleted (cannot be recovered)
+
+⚠️  Make sure tvShowHelper.js fix is applied first (see AUTO_DISCOVERY_BUG_FIXES.md)
+⚠️  If disk is >90% full, run emergency-disk-cleanup.sh first
+⚠️  Auto-discovery runs every interval, you may need to disable it after initial run
+
+
+═══════════════════════════════════════════════════════════════════════════════

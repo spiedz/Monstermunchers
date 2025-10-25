@@ -1,0 +1,10 @@
+{
+  "title": "Test Season Pack",
+  "tmdb_id": 12345,
+  "type": "season_pack",
+  "season": 1,
+  "priority": 5,
+  "status": "queued"
+}
+
+

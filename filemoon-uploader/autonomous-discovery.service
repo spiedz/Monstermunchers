@@ -1,0 +1,27 @@
+[Unit]
+Description=Autonomous Series Discovery System
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/filemoon-uploader
+ExecStart=/usr/bin/python3 /root/filemoon-uploader/autonomous-series-discovery.py
+Restart=always
+RestartSec=60
+StandardOutput=journal
+StandardError=journal
+
+# Environment variables
+Environment=TMDB_API_KEY=your_tmdb_api_key_here
+Environment=PYTHONPATH=/root/filemoon-uploader
+
+# Resource limits
+MemoryLimit=512M
+CPUQuota=50%
+
+[Install]
+WantedBy=multi-user.target
+
+

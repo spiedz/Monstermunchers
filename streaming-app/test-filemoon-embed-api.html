@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FileMoon Embed API Test - MonsterMunchers</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #e2e8f0;
+    }
+    h1 {
+      text-align: center;
+      color: #3b82f6;
+      margin-bottom: 30px;
+    }
+    .test-section {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 25px;
+      border: 2px solid #334155;
+    }
+    .test-section h2 {
+      color: #8b5cf6;
+      margin-top: 0;
+    }
+    .test-controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    input, select {
+      padding: 10px 15px;
+      border: 2px solid #475569;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      font-size: 14px;
+      flex: 1;
+      min-width: 150px;
+    }
+    button {
+      padding: 10px 20px;
+      background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: transform 0.2s;
+    }
+    button:hover {
+      transform: translateY(-2px);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .result-box {
+      background: #0f172a;
+      border: 2px solid #475569;
+      border-radius: 8px;
+      padding: 15px;
+      margin-top: 15px;
+      min-height: 100px;
+      overflow-x: auto;
+    }
+    pre {
+      margin: 0;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+    .success {
+      border-color: #10b981;
+    }
+    .error {
+      border-color: #ef4444;
+    }
+    .status {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-left: 10px;
+    }
+    .status.online {
+      background: #10b981;
+      color: white;
+    }
+    .status.offline {
+      background: #ef4444;
+      color: white;
+    }
+    .embed-preview {
+      margin-top: 20px;
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+    }
+    .embed-preview iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    .info-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      background: #3b82f6;
+      color: white;
+      border-radius: 6px;
+      font-size: 12px;
+      margin: 5px 5px 5px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎬 FileMoon Embed API Test - MonsterMunchers</h1>
+
+  <!-- API Health Check -->
+  <div class="test-section">
+    <h2>1️⃣ API Health Check</h2>
+    <button onclick="checkAPIHealth()">Check API Status</button>
+    <div id="health-result" class="result-box">Click "Check API Status" to test connection...</div>
+  </div>
+
+  <!-- Movie Embed Test -->
+  <div class="test-section">
+    <h2>2️⃣ Test Movie Embed</h2>
+    <div class="test-controls">
+      <input type="text" id="movie-tmdb-id" placeholder="TMDB ID (e.g., 603 for The Matrix)" value="603">
+      <button onclick="testMovieEmbed()">Get Movie Embed</button>
+    </div>
+    <div id="movie-result" class="result-box">Enter TMDB ID and click "Get Movie Embed"...</div>
+    <div id="movie-embed-preview"></div>
+  </div>
+
+  <!-- TV Series Embed Test -->
+  <div class="test-section">
+    <h2>3️⃣ Test TV Series Embed</h2>
+    <div class="test-controls">
+      <input type="text" id="series-tmdb-id" placeholder="TMDB ID (e.g., 69740 for Ozark)" value="69740">
+      <input type="number" id="series-season" placeholder="Season" value="1" min="1">
+      <input type="number" id="series-episode" placeholder="Episode" value="5" min="1">
+      <button onclick="testSeriesEmbed()">Get Series Embed</button>
+    </div>
+    <div id="series-result" class="result-box">Enter series details and click "Get Series Embed"...</div>
+    <div id="series-embed-preview"></div>
+  </div>
+
+  <!-- Browse Shows Test -->
+  <div class="test-section">
+    <h2>4️⃣ Browse Available Shows</h2>
+    <div class="test-controls">
+      <input type="number" id="shows-page" placeholder="Page" value="1" min="1">
+      <input type="number" id="shows-limit" placeholder="Limit" value="5" min="1" max="50">
+      <button onclick="browseShows()">Browse Shows</button>
+    </div>
+    <div id="shows-result" class="result-box">Click "Browse Shows" to see available content...</div>
+  </div>
+
+  <!-- API Reference -->
+  <div class="test-section">
+    <h2>📚 API Reference</h2>
+    <div>
+      <p><strong>Base URLs:</strong></p>
+      <div class="info-badge">Production: https://monstermunchers.embedseek.xyz</div>
+      <div class="info-badge">Development: http://91.98.78.170:3001</div>
+      
+      <p style="margin-top: 20px;"><strong>Endpoints:</strong></p>
+      <ul style="line-height: 1.8;">
+        <li><code>GET /api/embed/{tmdb_id}?type=movie</code> - Get movie embed URL</li>
+        <li><code>GET /api/embed/{tmdb_id}?type=tv&season=X&episode=Y</code> - Get series episode embed URL</li>
+        <li><code>GET /public/shows?page=1&limit=20</code> - Browse available shows</li>
+        <li><code>GET /public/movies?page=1&limit=20</code> - Browse available movies</li>
+        <li><code>GET /public/shows/{tmdb_id}</code> - Get show details with all seasons/episodes</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    // * Configuration
+    const API_BASE = 'https://monstermunchers.embedseek.xyz';
+    const EMBED_API = `${API_BASE}/api/embed`;
+    const PUBLIC_API = `${API_BASE}/public`;
+
+    // * 1. Check API Health
+    async function checkAPIHealth() {
+      const resultDiv = document.getElementById('health-result');
+      resultDiv.innerHTML = '⏳ Checking API status...';
+      resultDiv.className = 'result-box';
+
+      try {
+        const response = await fetch(`${PUBLIC_API}/movies?page=1&limit=1`);
+        const data = await response.json();
+        
+        if (response.ok) {
+          resultDiv.innerHTML = `
+            <pre>${JSON.stringify({
+              status: 'Online',
+              timestamp: new Date().toISOString(),
+              endpoint: `${PUBLIC_API}/movies`,
+              response_code: response.status
+            }, null, 2)}</pre>
+          `;
+          resultDiv.className = 'result-box success';
+        } else {
+          throw new Error(`HTTP ${response.status}`);
+        }
+      } catch (error) {
+        resultDiv.innerHTML = `
+          <pre style="color: #ef4444;">❌ API Offline\n\nError: ${error.message}\n\nCheck:\n- VPS server is running (91.98.78.170:3001)\n- Domain points to correct server\n- FileMoon service is active (pm2 list)</pre>
+        `;
+        resultDiv.className = 'result-box error';
+      }
+    }
+
+    // * 2. Test Movie Embed
+    async function testMovieEmbed() {
+      const tmdbId = document.getElementById('movie-tmdb-id').value;
+      const resultDiv = document.getElementById('movie-result');
+      const previewDiv = document.getElementById('movie-embed-preview');
+      
+      resultDiv.innerHTML = `⏳ Fetching movie embed for TMDB ${tmdbId}...`;
+      resultDiv.className = 'result-box';
+      previewDiv.innerHTML = '';
+
+      try {
+        const url = `${EMBED_API}/${tmdbId}?type=movie`;
+        const response = await fetch(url);
+        const data = await response.json();
+        
+        if (response.ok && data.embed_url) {
+          resultDiv.innerHTML = `
+            <pre>${JSON.stringify({
+              success: true,
+              tmdb_id: tmdbId,
+              embed_url: data.embed_url,
+              quality: data.quality || 'HD',
+              file_size_mb: data.file_size_mb || 'N/A',
+              video_id: data.id,
+              completed_at: data.completed_at
+            }, null, 2)}</pre>
+          `;
+          resultDiv.className = 'result-box success';
+          
+          // * Show embed preview
+          previewDiv.innerHTML = `
+            <div class="embed-preview">
+              <iframe src="${data.embed_url}" allowfullscreen></iframe>
+            </div>
+          `;
+        } else {
+          resultDiv.innerHTML = `
+            <pre style="color: #f59e0b;">⚠️ Movie not available in FileMoon library\n\nResponse:\n${JSON.stringify(data, null, 2)}\n\n💡 This is normal - will fallback to external embeds</pre>
+          `;
+          resultDiv.className = 'result-box';
+        }
+      } catch (error) {
+        resultDiv.innerHTML = `
+          <pre style="color: #ef4444;">❌ Failed to fetch movie embed\n\nError: ${error.message}</pre>
+        `;
+        resultDiv.className = 'result-box error';
+      }
+    }
+
+    // * 3. Test Series Embed
+    async function testSeriesEmbed() {
+      const tmdbId = document.getElementById('series-tmdb-id').value;
+      const season = document.getElementById('series-season').value;
+      const episode = document.getElementById('series-episode').value;
+      const resultDiv = document.getElementById('series-result');
+      const previewDiv = document.getElementById('series-embed-preview');
+      
+      resultDiv.innerHTML = `⏳ Fetching series embed for TMDB ${tmdbId} S${season}E${episode}...`;
+      resultDiv.className = 'result-box';
+      previewDiv.innerHTML = '';
+
+      try {
+        const url = `${EMBED_API}/${tmdbId}?type=tv&season=${season}&episode=${episode}`;
+        const response = await fetch(url);
+        const data = await response.json();
+        
+        if (response.ok && data.embed_url) {
+          resultDiv.innerHTML = `
+            <pre>${JSON.stringify({
+              success: true,
+              tmdb_id: tmdbId,
+              season: season,
+              episode: episode,
+              embed_url: data.embed_url,
+              quality: data.quality || 'HD',
+              file_size_mb: data.file_size_mb || 'N/A',
+              video_id: data.id,
+              completed_at: data.completed_at
+            }, null, 2)}</pre>
+          `;
+          resultDiv.className = 'result-box success';
+          
+          // * Show embed preview
+          previewDiv.innerHTML = `
+            <div class="embed-preview">
+              <iframe src="${data.embed_url}" allowfullscreen></iframe>
+            </div>
+          `;
+        } else {
+          resultDiv.innerHTML = `
+            <pre style="color: #f59e0b;">⚠️ Episode S${season}E${episode} not available in FileMoon library\n\nResponse:\n${JSON.stringify(data, null, 2)}\n\n💡 This is normal - will fallback to external embeds</pre>
+          `;
+          resultDiv.className = 'result-box';
+        }
+      } catch (error) {
+        resultDiv.innerHTML = `
+          <pre style="color: #ef4444;">❌ Failed to fetch series embed\n\nError: ${error.message}</pre>
+        `;
+        resultDiv.className = 'result-box error';
+      }
+    }
+
+    // * 4. Browse Shows
+    async function browseShows() {
+      const page = document.getElementById('shows-page').value;
+      const limit = document.getElementById('shows-limit').value;
+      const resultDiv = document.getElementById('shows-result');
+      
+      resultDiv.innerHTML = `⏳ Fetching shows (page ${page}, limit ${limit})...`;
+      resultDiv.className = 'result-box';
+
+      try {
+        const url = `${PUBLIC_API}/shows?page=${page}&limit=${limit}`;
+        const response = await fetch(url);
+        const data = await response.json();
+        
+        if (response.ok && data.shows) {
+          const showsList = data.shows.map(show => ({
+            tmdb_id: show.tmdb_id,
+            title: show.title,
+            seasons: show.seasons?.length || 0,
+            total_episodes: show.total_episodes || 0,
+            poster: show.poster ? '✅' : '❌'
+          }));
+
+          resultDiv.innerHTML = `
+            <pre>${JSON.stringify({
+              success: true,
+              total_shows: data.total,
+              page: data.page,
+              total_pages: data.totalPages,
+              shows_on_page: data.shows.length,
+              shows: showsList
+            }, null, 2)}</pre>
+          `;
+          resultDiv.className = 'result-box success';
+        } else {
+          resultDiv.innerHTML = `
+            <pre style="color: #f59e0b;">⚠️ No shows available\n\nResponse:\n${JSON.stringify(data, null, 2)}</pre>
+          `;
+          resultDiv.className = 'result-box';
+        }
+      } catch (error) {
+        resultDiv.innerHTML = `
+          <pre style="color: #ef4444;">❌ Failed to browse shows\n\nError: ${error.message}</pre>
+        `;
+        resultDiv.className = 'result-box error';
+      }
+    }
+
+    // * Auto-check API health on load
+    window.addEventListener('load', () => {
+      setTimeout(checkAPIHealth, 500);
+    });
+  </script>
+</body>
+</html>
+
+

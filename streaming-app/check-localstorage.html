@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>MonsterMunchers - localStorage Checker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #1a1a2e;
+      color: white;
+      padding: 20px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    h1 { color: #00d9ff; }
+    .section {
+      background: #16213e;
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px 0;
+      border: 1px solid #00d9ff;
+    }
+    pre {
+      background: #0f0f23;
+      padding: 15px;
+      border-radius: 5px;
+      overflow-x: auto;
+      font-size: 12px;
+    }
+    .status { 
+      font-size: 18px; 
+      padding: 10px; 
+      border-radius: 5px; 
+      margin: 10px 0;
+    }
+    .success { background: #2d5016; color: #8bc34a; }
+    .error { background: #621b16; color: #ff6b6b; }
+    button {
+      background: #00d9ff;
+      color: #1a1a2e;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 5px;
+    }
+    button:hover { opacity: 0.8; }
+  </style>
+</head>
+<body>
+  <h1>🎬 MonsterMunchers - localStorage Checker</h1>
+  
+  <div class="section">
+    <h2>📊 Continue Watching Data</h2>
+    <div id="status"></div>
+    <pre id="data"></pre>
+  </div>
+
+  <div class="section">
+    <h2>🔧 Tools</h2>
+    <button onclick="checkStorage()">🔍 Refresh Data</button>
+    <button onclick="clearStorage()">🗑️ Clear All Data</button>
+    <button onclick="addTestData()">➕ Add Test Data</button>
+  </div>
+
+  <script>
+    function checkStorage() {
+      const statusDiv = document.getElementById('status');
+      const dataDiv = document.getElementById('data');
+      
+      try {
+        const watchProgress = localStorage.getItem('monstermunchers_watch_progress');
+        
+        if (!watchProgress || watchProgress === 'null') {
+          statusDiv.className = 'status error';
+          statusDiv.innerHTML = '❌ No Continue Watching data found';
+          dataDiv.textContent = 'localStorage is empty - you need to watch something first!';
+        } else {
+          const parsed = JSON.parse(watchProgress);
+          const count = Object.keys(parsed).length;
+          
+          statusDiv.className = 'status success';
+          statusDiv.innerHTML = `✅ Found ${count} item(s) in Continue Watching`;
+          dataDiv.textContent = JSON.stringify(parsed, null, 2);
+        }
+      } catch (error) {
+        statusDiv.className = 'status error';
+        statusDiv.innerHTML = '❌ Error reading localStorage';
+        dataDiv.textContent = error.message;
+      }
+    }
+
+    function clearStorage() {
+      if (confirm('Are you sure you want to clear all Continue Watching data?')) {
+        localStorage.removeItem('monstermunchers_watch_progress');
+        checkStorage();
+        alert('✅ Data cleared!');
+      }
+    }
+
+    function addTestData() {
+      const testData = {
+        '496243': {
+          movieId: '496243',
+          movieTitle: 'Parasite',
+          type: 'movie',
+          currentTime: 600,
+          duration: 7200,
+          progress: 8,
+          lastWatched: Date.now(),
+          posterUrl: 'https://image.tmdb.org/t/p/w500/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg',
+          backdropUrl: 'https://image.tmdb.org/t/p/w1280/hiKmpZMGZsrkA3cdce8a7Dpos1j.jpg',
+          source: 'test'
+        }
+      };
+      
+      localStorage.setItem('monstermunchers_watch_progress', JSON.stringify(testData));
+      checkStorage();
+      alert('✅ Test data added! Go to localhost:3000 to see it.');
+    }
+
+    // Check on page load
+    checkStorage();
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

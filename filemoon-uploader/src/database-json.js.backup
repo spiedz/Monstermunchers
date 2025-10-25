@@ -1,0 +1,421 @@
+/**
+ * Database Module - JSON-based (No native dependencies!)
+ * Handles JSON file operations for tracking videos
+ * NOW WITH: Atomic writes, pre-operation backups, better reliability
+ */
+
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
+import { dirname } from 'path';
+import dotenv from 'dotenv';
+import { createBackup, atomicWrite } from './backup-utility.js';
+
+dotenv.config();
+
+const DB_PATH = process.env.DATABASE_PATH || './server/database/videos.json';
+const LOGS_PATH = process.env.DATABASE_PATH?.replace('videos.json', 'logs.json') || './server/database/logs.json';
+
+// * Ensure database directory exists
+const dbDir = dirname(DB_PATH);
+if (!existsSync(dbDir)) {
+  mkdirSync(dbDir, { recursive: true });
+}
+
+// * In-memory database
+let db = {
+  videos: [],
+  logs: [],
+  nextId: 1,
+  nextLogId: 1
+};
+
+/**
+ * Load database from disk
+ */
+function loadDatabase() {
+  try {
+    if (existsSync(DB_PATH)) {
+      const data = readFileSync(DB_PATH, 'utf8');
+      const loaded = JSON.parse(data);
+      
+      // * Validate loaded data
+      if (loaded && typeof loaded === 'object') {
+        db.videos = Array.isArray(loaded.videos) ? loaded.videos : [];
+        db.logs = Array.isArray(loaded.logs) ? loaded.logs : [];
+        db.nextId = loaded.nextId || (db.videos.length > 0 ? Math.max(...db.videos.map(v => v.id)) + 1 : 1);
+        db.nextLogId = loaded.nextLogId || (db.logs.length > 0 ? Math.max(...db.logs.map(l => l.id)) + 1 : 1);
+        
+        console.log(`📊 Loaded ${db.videos.length} videos from database`);
+      }
+    }
+  } catch (error) {
+    console.warn('⚠️  Could not load database, starting fresh:', error.message);
+    // * Reset to defaults
+    db = {
+      videos: [],
+      logs: [],
+      nextId: 1,
+      nextLogId: 1
+    };
+  }
+  
+  try {
+    if (existsSync(LOGS_PATH) && !Array.isArray(db.logs)) {
+      const data = readFileSync(LOGS_PATH, 'utf8');
+      const loadedLogs = JSON.parse(data);
+      db.logs = Array.isArray(loadedLogs) ? loadedLogs : [];
+    }
+  } catch (error) {
+    console.warn('⚠️  Could not load logs, starting fresh');
+    db.logs = [];
+  }
+}
+
+/**
+ * Save database to disk (with atomic writes)
+ */
+function saveDatabase() {
+  try {
+    const data = JSON.stringify(db, null, 2);
+    
+    // * Use atomic write to prevent corruption
+    const success = atomicWrite(DB_PATH, data);
+    
+    if (!success) {
+      // * Fallback to regular write
+      console.warn('⚠️  Atomic write failed, falling back to regular write');
+      writeFileSync(DB_PATH, data, 'utf8');
+    }
+  } catch (error) {
+    console.error('❌ Failed to save database to', DB_PATH, ':', error.message);
+  }
+}
+
+/**
+ * Save logs to disk
+ */
+function saveLogs() {
+  try {
+    const data = JSON.stringify(db.logs, null, 2);
+    writeFileSync(LOGS_PATH, data, 'utf8');
+  } catch (error) {
+    console.error('❌ Failed to save logs to', LOGS_PATH, ':', error.message);
+  }
+}
+
+/**
+ * Initialize database
+ */
+export function initDatabase() {
+  console.log('📊 Initializing JSON database...');
+  loadDatabase();
+  console.log('✅ Database initialized successfully');
+}
+
+/**
+ * Add a new video to the queue
+ */
+export function addVideo(videoData) {
+  console.log(`🔍 DEBUG addVideo: Received videoData with magnet: ${videoData.torrent_magnet ? 'YES (' + videoData.torrent_magnet.length + ' chars)' : 'NO'}`);
+  console.log(`🔍 DEBUG addVideo: Received videoData with hash: ${videoData.torrent_hash ? videoData.torrent_hash.substring(0, 20) : 'NONE'}`);
+  
+  // * Check for duplicates
+  const existing = db.videos.find(v => 
+    (v.torrent_hash && videoData.torrent_hash && v.torrent_hash === videoData.torrent_hash) ||
+    (v.tmdb_id && videoData.tmdb_id && v.tmdb_id === videoData.tmdb_id && 
+     v.type === videoData.type && 
+     v.season === videoData.season && 
+     v.episode === videoData.episode)
+  );
+  
+  if (existing) {
+    throw new Error('Video already exists in database');
+  }
+  
+  const video = {
+    id: db.nextId++,
+    title: videoData.title,
+    tmdb_id: videoData.tmdb_id || null,
+    type: videoData.type,
+    season: videoData.season || null,
+    episode: videoData.episode || null,
+    torrent_magnet: videoData.torrent_magnet,
+    torrent_hash: videoData.torrent_hash,
+    status: 'queued',
+    download_progress: 0,
+    upload_progress: 0,
+    file_path: null,
+    file_size: null,
+    filemoon_id: null,
+    filemoon_embed_url: null,
+    filemoon_stream_url: null,
+    error_message: null,
+    retry_count: 0,
+    max_retries: videoData.max_retries || 3,
+    priority: videoData.priority || 0, // * Higher = processed first
+    paused: false,
+    created_at: new Date().toISOString(),
+    started_at: null,
+    completed_at: null,
+    last_retry_at: null
+  };
+  
+  console.log(`🔍 DEBUG addVideo: Created video object with magnet: ${video.torrent_magnet ? 'YES (' + video.torrent_magnet.length + ' chars)' : 'NO'}`);
+  console.log(`🔍 DEBUG addVideo: Created video object with hash: ${video.torrent_hash ? video.torrent_hash.substring(0, 20) : 'NONE'}`);
+  
+  db.videos.push(video);
+  saveDatabase();
+  
+  console.log(`🔍 DEBUG addVideo: Saved video ID ${video.id} to database`);
+  addLog(video.id, 'QUEUED', 'Video added to queue');
+  return video.id;
+}
+
+/**
+ * Update video status
+ */
+export function updateVideoStatus(videoId, status, additionalData = {}) {
+  const video = db.videos.find(v => v.id === videoId);
+  
+  if (!video) {
+    throw new Error(`Video ${videoId} not found`);
+  }
+  
+  // * Track if status actually changed
+  const statusChanged = video.status !== status;
+  
+  video.status = status;
+  
+  if (status === 'downloading' && !video.started_at) {
+    video.started_at = new Date().toISOString();
+  }
+  
+  if (status === 'completed') {
+    video.completed_at = new Date().toISOString();
+  }
+  
+  // * Apply additional data
+  Object.assign(video, additionalData);
+  
+  saveDatabase();
+  
+  // * Only log if status changed OR if there's a custom message
+  if (statusChanged || additionalData.message) {
+    addLog(videoId, status.toUpperCase(), additionalData.message || `Status changed to ${status}`);
+  }
+}
+
+/**
+ * Get video by ID
+ */
+export function getVideo(videoId) {
+  return db.videos.find(v => v.id === videoId) || null;
+}
+
+/**
+ * Get video by torrent hash
+ */
+export function getVideoByHash(hash) {
+  return db.videos.find(v => v.torrent_hash === hash) || null;
+}
+
+/**
+ * Get videos by status
+ */
+export function getVideosByStatus(status) {
+  return db.videos
+    .filter(v => v.status === status && !v.paused)
+    .sort((a, b) => {
+      // * Sort by priority (higher first), then by created_at (older first)
+      if (a.priority !== b.priority) {
+        return b.priority - a.priority;
+      }
+      return new Date(a.created_at) - new Date(b.created_at);
+    });
+}
+
+/**
+ * Get all videos with optional filters
+ */
+export function getAllVideos(filters = {}) {
+  let results = [...db.videos];
+  
+  if (filters.status) {
+    results = results.filter(v => v.status === filters.status);
+  }
+  
+  if (filters.type) {
+    results = results.filter(v => v.type === filters.type);
+  }
+  
+  if (filters.tmdb_id) {
+    results = results.filter(v => v.tmdb_id === filters.tmdb_id);
+  }
+  
+  // * Sort by created_at DESC
+  results.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  
+  // * Apply pagination
+  const limit = filters.limit || 50;
+  const offset = filters.offset || 0;
+  
+  return results.slice(offset, offset + limit);
+}
+
+/**
+ * Delete video
+ */
+export function deleteVideo(videoId) {
+  const index = db.videos.findIndex(v => v.id === videoId);
+  
+  if (index === -1) {
+    throw new Error(`Video ${videoId} not found`);
+  }
+  
+  // * Create pre-delete backup for safety
+  createBackup(DB_PATH, 'pre-delete');
+  
+  db.videos.splice(index, 1);
+  
+  // * Delete associated logs (ensure logs is an array)
+  if (Array.isArray(db.logs)) {
+    db.logs = db.logs.filter(l => l.video_id !== videoId);
+  } else {
+    db.logs = [];
+  }
+  
+  saveDatabase();
+  saveLogs();
+}
+
+/**
+ * Add log entry
+ */
+export function addLog(videoId, action, message) {
+  // * Ensure logs is an array
+  if (!Array.isArray(db.logs)) {
+    db.logs = [];
+  }
+  
+  const log = {
+    id: db.nextLogId++,
+    video_id: videoId,
+    action,
+    message,
+    timestamp: new Date().toISOString()
+  };
+  
+  db.logs.push(log);
+  
+  // * Keep only last 1000 logs
+  if (db.logs.length > 1000) {
+    db.logs = db.logs.slice(-1000);
+  }
+  
+  saveLogs();
+}
+
+/**
+ * Get logs for a video
+ */
+export function getVideoLogs(videoId) {
+  return db.logs
+    .filter(l => l.video_id === videoId)
+    .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+}
+
+/**
+ * Get statistics
+ */
+export function getStats() {
+  // * Ensure videos is an array
+  const videos = Array.isArray(db.videos) ? db.videos : [];
+  
+  return {
+    total: videos.length,
+    queued: videos.filter(v => v.status === 'queued' && !v.paused).length,
+    downloading: videos.filter(v => v.status === 'downloading').length,
+    uploading: videos.filter(v => v.status === 'uploading').length,
+    completed: videos.filter(v => v.status === 'completed').length,
+    failed: videos.filter(v => v.status === 'failed').length,
+    paused: videos.filter(v => v.paused).length
+  };
+}
+
+/**
+ * Pause a video
+ */
+export function pauseVideo(videoId) {
+  const video = db.videos.find(v => v.id === videoId);
+  
+  if (!video) {
+    throw new Error(`Video ${videoId} not found`);
+  }
+  
+  video.paused = true;
+  saveDatabase();
+  addLog(videoId, 'PAUSED', 'Video paused by user');
+}
+
+/**
+ * Resume a video
+ */
+export function resumeVideo(videoId) {
+  const video = db.videos.find(v => v.id === videoId);
+  
+  if (!video) {
+    throw new Error(`Video ${videoId} not found`);
+  }
+  
+  video.paused = false;
+  saveDatabase();
+  addLog(videoId, 'RESUMED', 'Video resumed by user');
+}
+
+/**
+ * Set video priority
+ */
+export function setVideoPriority(videoId, priority) {
+  const video = db.videos.find(v => v.id === videoId);
+  
+  if (!video) {
+    throw new Error(`Video ${videoId} not found`);
+  }
+  
+  video.priority = priority;
+  saveDatabase();
+  addLog(videoId, 'PRIORITY', `Priority set to ${priority}`);
+}
+
+/**
+ * Increment retry count
+ */
+export function incrementRetryCount(videoId) {
+  const video = db.videos.find(v => v.id === videoId);
+  
+  if (!video) {
+    throw new Error(`Video ${videoId} not found`);
+  }
+  
+  video.retry_count = (video.retry_count || 0) + 1;
+  video.last_retry_at = new Date().toISOString();
+  saveDatabase();
+}
+
+/**
+ * Check if video can be retried
+ */
+export function canRetry(video) {
+  return video.retry_count < video.max_retries;
+}
+
+// * Initialize database on import
+initDatabase();
+
+// * Auto-save every 30 seconds (optional)
+setInterval(() => {
+  if (db.videos.length > 0) {
+    saveDatabase();
+  }
+}, 30000);
+
+export default db;

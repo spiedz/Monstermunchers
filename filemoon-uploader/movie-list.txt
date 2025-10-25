@@ -1,0 +1,42 @@
+# Movie List Format: Title|Year|TmdbId
+# One movie per line, lines starting with # are ignored
+# Get TMDB IDs from: https://www.themoviedb.org/
+
+# Popular Action Movies
+Inception|2010|27205
+The Matrix|1999|603
+The Dark Knight|2008|155
+Avengers Endgame|2019|299534
+John Wick|2014|245891
+Mad Max Fury Road|2015|76341
+Deadpool|2016|293660
+
+# Sci-Fi Classics
+Interstellar|2014|157336
+Blade Runner 2049|2017|335984
+The Martian|2015|286217
+
+# Crime/Thriller
+Pulp Fiction|1994|680
+Fight Club|1999|550
+The Godfather|1972|238
+The Shawshank Redemption|1994|278
+Se7en|1995|807
+
+# Comedy
+The Grand Budapest Hotel|2014|120467
+Superbad|2007|8363
+The Hangover|2009|18785
+
+# Drama
+Forrest Gump|1994|13
+The Green Mile|1999|497
+A Beautiful Mind|2001|453
+
+# Adjust this list with movies you want!
+# To add more, just add lines in format: Title|Year|TmdbId
+
+
+
+
+

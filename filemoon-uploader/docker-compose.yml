@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  filemoon-uploader:
+    build: .
+    container_name: filemoon-uploader
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+    env_file:
+      - .env
+    volumes:
+      # * Persist database
+      - ./server/database:/app/server/database
+      # * Temporary torrent downloads (can be cleared)
+      - ./server/torrents:/app/server/torrents
+      # * Optional: uploads folder if not auto-deleting
+      - ./server/uploads:/app/server/uploads
+      # * Logs
+      - ./logs:/app/logs
+    networks:
+      - filemoon-network
+
+networks:
+  filemoon-network:
+    driver: bridge
+
+
+
+
+

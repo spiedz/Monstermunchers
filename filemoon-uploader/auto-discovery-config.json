@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "movies_per_run": 5,
+  "min_vote_average": 7.5,
+  "min_vote_count": 500,
+  "priority": 5,
+  "last_run": "2025-10-18T05:33:43.610871",
+  "total_added": 0,
+  "bypass_torrent_search": false,
+  "include_year_in_title": true,
+  "prefer_classic_movies": true,
+  "min_year": 1980,
+  "max_year": 1999
+}

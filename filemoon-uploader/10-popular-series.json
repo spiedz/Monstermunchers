@@ -1,0 +1,95 @@
+[
+  {
+    "title": "Breaking Bad",
+    "tmdb_id": 1396,
+    "seasons": 5,
+    "description": "A high school chemistry teacher diagnosed with inoperable lung cancer turns to manufacturing and selling methamphetamine in order to secure his family's future.",
+    "genres": ["Drama", "Crime", "Thriller"],
+    "rating": 9.5,
+    "status": "Completed"
+  },
+  {
+    "title": "The Office (US)",
+    "tmdb_id": 2316,
+    "seasons": 9,
+    "description": "A mockumentary on a group of typical office workers, where the workday consists of ego clashes, inappropriate behavior, and tedium.",
+    "genres": ["Comedy"],
+    "rating": 8.9,
+    "status": "Completed"
+  },
+  {
+    "title": "Stranger Things",
+    "tmdb_id": 66732,
+    "seasons": 5,
+    "description": "When a young boy vanishes, a small town uncovers a mystery involving secret experiments, terrifying supernatural forces, and one strange little girl.",
+    "genres": ["Drama", "Fantasy", "Horror", "Mystery", "Sci-Fi", "Thriller"],
+    "rating": 8.7,
+    "status": "Completed"
+  },
+  {
+    "title": "Game of Thrones",
+    "tmdb_id": 1399,
+    "seasons": 8,
+    "description": "Nine noble families fight for control over the lands of Westeros, while an ancient enemy returns after being dormant for millennia.",
+    "genres": ["Action", "Adventure", "Drama", "Fantasy"],
+    "rating": 8.3,
+    "status": "Completed"
+  },
+  {
+    "title": "The Walking Dead",
+    "tmdb_id": 1402,
+    "seasons": 11,
+    "description": "Sheriff Deputy Rick Grimes wakes up from a coma to learn the world is in ruins and must lead a group of survivors to stay alive.",
+    "genres": ["Drama", "Horror", "Thriller"],
+    "rating": 8.2,
+    "status": "Completed"
+  },
+  {
+    "title": "Friends",
+    "tmdb_id": 1668,
+    "seasons": 10,
+    "description": "Follows the personal and professional lives of six twenty to thirty-something-year-old friends living in Manhattan.",
+    "genres": ["Comedy", "Romance"],
+    "rating": 8.9,
+    "status": "Completed"
+  },
+  {
+    "title": "The Mandalorian",
+    "tmdb_id": 82856,
+    "seasons": 3,
+    "description": "The travels of a lone bounty hunter in the outer reaches of the galaxy, far from the authority of the New Republic.",
+    "genres": ["Action", "Adventure", "Drama", "Fantasy", "Sci-Fi"],
+    "rating": 8.7,
+    "status": "Ongoing"
+  },
+  {
+    "title": "House of the Dragon",
+    "tmdb_id": 94997,
+    "seasons": 2,
+    "description": "The story of House Targaryen set 200 years before the events of Game of Thrones.",
+    "genres": ["Action", "Adventure", "Drama", "Fantasy"],
+    "rating": 8.5,
+    "status": "Ongoing"
+  },
+  {
+    "title": "The Last of Us",
+    "tmdb_id": 100088,
+    "seasons": 1,
+    "description": "After a global pandemic destroys civilization, a hardened survivor takes charge of a 14-year-old girl who may be humanity's last hope.",
+    "genres": ["Drama", "Horror", "Thriller"],
+    "rating": 8.8,
+    "status": "Ongoing"
+  },
+  {
+    "title": "Wednesday",
+    "tmdb_id": 119051,
+    "seasons": 1,
+    "description": "Follows Wednesday Addams' years as a student, when she attempts to master her emerging psychic ability, thwart a monstrous killing spree that has terrorized the local town, and solve the murder mystery that embroiled her parents.",
+    "genres": ["Comedy", "Crime", "Fantasy", "Mystery"],
+    "rating": 8.1,
+    "status": "Ongoing"
+  }
+]
+
+
+

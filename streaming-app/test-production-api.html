@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MonsterMunchers API Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .container {
+            background: white;
+            color: #333;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #667eea;
+            margin-top: 0;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            vertical-align: middle;
+            margin-left: 10px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 MonsterMunchers API Diagnostic Tool</h1>
+        <p>This tool will test if your production site can access the FileMoon public API.</p>
+        
+        <h3>Tests:</h3>
+        <button onclick="testMoviesEndpoint()">1. Test /api/public/movies</button>
+        <button onclick="testSeriesEndpoint()">2. Test /api/public/series</button>
+        <button onclick="testSpecificMovie()">3. Test specific movie (The Batman)</button>
+        <button onclick="runAllTests()">🚀 Run All Tests</button>
+        
+        <div id="results"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://91.98.78.170:3001/api/public';
+        const resultsDiv = document.getElementById('results');
+
+        function showLoading(test) {
+            resultsDiv.innerHTML += `
+                <div class="result info">
+                    <strong>🔄 Testing: ${test}</strong>
+                    <div class="loading"></div>
+                </div>
+            `;
+        }
+
+        function showSuccess(test, data) {
+            resultsDiv.innerHTML += `
+                <div class="result success">
+                    <strong>✅ ${test} - SUCCESS</strong>\n${JSON.stringify(data, null, 2)}
+                </div>
+            `;
+        }
+
+        function showError(test, error) {
+            const isCORS = error.toString().includes('CORS') || 
+                          error.toString().includes('NetworkError') ||
+                          error.toString().includes('Failed to fetch');
+            
+            if (isCORS) {
+                resultsDiv.innerHTML += `
+                    <div class="result error">
+                        <strong>❌ ${test} - CORS ERROR</strong>
+                        
+                        <strong>Problem:</strong>
+                        Your browser is blocking the request because CORS is not configured.
+                        
+                        <strong>Solution:</strong>
+                        SSH to your VPS and run:
+                        
+                        cd ~/filemoon-uploader
+                        nano src/public-api.js
+                        
+                        Change:
+                        app.use(cors());
+                        
+                        To:
+                        app.use(cors({ origin: '*' }));
+                        
+                        Then restart:
+                        pm2 restart all
+                        
+                        <strong>Error:</strong>
+                        ${error}
+                    </div>
+                `;
+            } else {
+                resultsDiv.innerHTML += `
+                    <div class="result error">
+                        <strong>❌ ${test} - ERROR</strong>\n${error}
+                    </div>
+                `;
+            }
+        }
+
+        async function testMoviesEndpoint() {
+            resultsDiv.innerHTML = '';
+            showLoading('Movies Endpoint');
+            
+            try {
+                const response = await fetch(`${API_BASE}/movies`);
+                const data = await response.json();
+                
+                showSuccess('Movies Endpoint', {
+                    total: data.total,
+                    first_movie: data.movies[0],
+                    status: 'API is accessible!'
+                });
+            } catch (error) {
+                showError('Movies Endpoint', error);
+            }
+        }
+
+        async function testSeriesEndpoint() {
+            resultsDiv.innerHTML = '';
+            showLoading('Series Endpoint');
+            
+            try {
+                const response = await fetch(`${API_BASE}/series`);
+                const data = await response.json();
+                
+                showSuccess('Series Endpoint', {
+                    total: data.total,
+                    status: 'API is accessible!'
+                });
+            } catch (error) {
+                showError('Series Endpoint', error);
+            }
+        }
+
+        async function testSpecificMovie() {
+            resultsDiv.innerHTML = '';
+            showLoading('Specific Movie (The Batman)');
+            
+            try {
+                const response = await fetch(`${API_BASE}/video/414906`);
+                const data = await response.json();
+                
+                showSuccess('Specific Movie', {
+                    title: data.title,
+                    embed_url: data.embed_url,
+                    status: 'Movie found!'
+                });
+            } catch (error) {
+                showError('Specific Movie', error);
+            }
+        }
+
+        async function runAllTests() {
+            resultsDiv.innerHTML = '<h3>Running all tests...</h3>';
+            
+            // Test 1
+            showLoading('Test 1: Movies Endpoint');
+            try {
+                const response = await fetch(`${API_BASE}/movies`);
+                const data = await response.json();
+                showSuccess('Test 1: Movies Endpoint', { total: data.total });
+            } catch (error) {
+                showError('Test 1: Movies Endpoint', error);
+                return; // Stop if first test fails
+            }
+            
+            await new Promise(r => setTimeout(r, 1000));
+            
+            // Test 2
+            showLoading('Test 2: Series Endpoint');
+            try {
+                const response = await fetch(`${API_BASE}/series`);
+                const data = await response.json();
+                showSuccess('Test 2: Series Endpoint', { total: data.total });
+            } catch (error) {
+                showError('Test 2: Series Endpoint', error);
+            }
+            
+            await new Promise(r => setTimeout(r, 1000));
+            
+            // Test 3
+            showLoading('Test 3: Specific Movie');
+            try {
+                const response = await fetch(`${API_BASE}/video/414906`);
+                const data = await response.json();
+                showSuccess('Test 3: Specific Movie', { title: data.title, embed_url: data.embed_url });
+            } catch (error) {
+                showError('Test 3: Specific Movie', error);
+            }
+            
+            // Final result
+            resultsDiv.innerHTML += `
+                <div class="result info">
+                    <strong>📊 Test Complete!</strong>
+                    
+                    If all tests passed: ✅ Your API is accessible from production!
+                    If you see CORS errors: ❌ Fix CORS on VPS (see instructions above)
+                </div>
+            `;
+        }
+
+        // Auto-run on load
+        window.addEventListener('load', () => {
+            resultsDiv.innerHTML = '<div class="result info"><strong>ℹ️ Click a button to start testing</strong></div>';
+        });
+    </script>
+</body>
+</html>
+
+

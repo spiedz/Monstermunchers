@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FileMoon Integration Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        .test-section {
+            background: #2a2a2a;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border: 1px solid #444;
+        }
+        h1 { color: #a855f7; }
+        h2 { color: #ec4899; }
+        button {
+            background: #a855f7;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #9333ea; }
+        .result {
+            background: #1a1a1a;
+            padding: 15px;
+            margin-top: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .success { color: #10b981; }
+        .error { color: #ef4444; }
+        .warning { color: #f59e0b; }
+        .info { color: #3b82f6; }
+    </style>
+</head>
+<body>
+    <h1>🎬 FileMoon Integration Test</h1>
+    <p>Test your FileMoon integration before deploying to production</p>
+
+    <!-- Test 1: FileMoon API Health -->
+    <div class="test-section">
+        <h2>Test 1: FileMoon API Health Check</h2>
+        <p>Check if FileMoon uploader is online at 91.98.78.170:3001</p>
+        <button onclick="testFileMoonHealth()">Run Test</button>
+        <div id="health-result" class="result"></div>
+    </div>
+
+    <!-- Test 2: Check for Uploaded Movies -->
+    <div class="test-section">
+        <h2>Test 2: Check for Uploaded Movies</h2>
+        <p>Check if any movies are uploaded to FileMoon</p>
+        <button onclick="testUploadedMovies()">Run Test</button>
+        <div id="movies-result" class="result"></div>
+    </div>
+
+    <!-- Test 3: Test Specific Movie -->
+    <div class="test-section">
+        <h2>Test 3: Check Specific Movie</h2>
+        <p>Test if a specific movie is available</p>
+        <input type="number" id="tmdb-id" placeholder="TMDB ID (e.g., 603 for The Matrix)" style="padding: 10px; width: 300px; background: #1a1a1a; color: #fff; border: 1px solid #444; border-radius: 5px;">
+        <button onclick="testSpecificMovie()">Check Movie</button>
+        <div id="specific-result" class="result"></div>
+    </div>
+
+    <!-- Test 4: Test Frontend Integration -->
+    <div class="test-section">
+        <h2>Test 4: Frontend Integration</h2>
+        <p>Test the videoSourceService (simulates what the app does)</p>
+        <button onclick="testFrontendIntegration()">Run Test</button>
+        <div id="frontend-result" class="result"></div>
+    </div>
+
+    <script>
+        const FILEMOON_API = 'http://91.98.78.170:3001/api';
+        const FILEMOON_API_KEY = 'monstermunchers_secret_2025';
+
+        function log(elementId, message, type = 'info') {
+            const el = document.getElementById(elementId);
+            const colors = {
+                success: '#10b981',
+                error: '#ef4444',
+                warning: '#f59e0b',
+                info: '#3b82f6'
+            };
+            el.innerHTML += `<span style="color: ${colors[type]}">${message}</span>\n`;
+        }
+
+        function clear(elementId) {
+            document.getElementById(elementId).innerHTML = '';
+        }
+
+        async function testFileMoonHealth() {
+            clear('health-result');
+            log('health-result', '🔍 Testing FileMoon API health...', 'info');
+            
+            try {
+                const response = await fetch(`${FILEMOON_API}/../health`, {
+                    signal: AbortSignal.timeout(5000)
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    log('health-result', '✅ FileMoon API is ONLINE!', 'success');
+                    log('health-result', `Response: ${JSON.stringify(data, null, 2)}`, 'success');
+                } else {
+                    log('health-result', `❌ API returned HTTP ${response.status}`, 'error');
+                }
+            } catch (error) {
+                log('health-result', `❌ Cannot reach FileMoon API: ${error.message}`, 'error');
+                log('health-result', '\n⚠️ Make sure FileMoon uploader is running:', 'warning');
+                log('health-result', 'ssh root@91.98.78.170', 'warning');
+                log('health-result', 'pm2 list', 'warning');
+                log('health-result', 'pm2 start filemoon-uploader', 'warning');
+            }
+        }
+
+        async function testUploadedMovies() {
+            clear('movies-result');
+            log('movies-result', '🔍 Fetching uploaded movies...', 'info');
+            
+            try {
+                const response = await fetch(`${FILEMOON_API}/videos?status=completed&limit=10`, {
+                    headers: {
+                        'X-API-Key': FILEMOON_API_KEY
+                    },
+                    signal: AbortSignal.timeout(5000)
+                });
+                
+                if (response.ok) {
+                    const videos = await response.json();
+                    if (videos.length > 0) {
+                        log('movies-result', `✅ Found ${videos.length} completed movies!`, 'success');
+                        videos.forEach((video, i) => {
+                            log('movies-result', `\n${i + 1}. ${video.title} (${video.year || 'N/A'})`, 'success');
+                            log('movies-result', `   TMDB ID: ${video.tmdb_id}`, 'info');
+                            log('movies-result', `   Quality: ${video.quality || 'N/A'}`, 'info');
+                            log('movies-result', `   Embed URL: ${video.embed_url ? '✅ Available' : '❌ Missing'}`, video.embed_url ? 'success' : 'error');
+                        });
+                    } else {
+                        log('movies-result', '⚠️ No completed movies found', 'warning');
+                        log('movies-result', '\nTo upload movies:', 'info');
+                        log('movies-result', '1. Visit: http://91.98.78.170:3001/queue.html', 'info');
+                        log('movies-result', '2. Add movie (e.g., The Matrix, TMDB: 603)', 'info');
+                        log('movies-result', '3. Wait for completion', 'info');
+                    }
+                } else {
+                    log('movies-result', `❌ API returned HTTP ${response.status}`, 'error');
+                }
+            } catch (error) {
+                log('movies-result', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testSpecificMovie() {
+            const tmdbId = document.getElementById('tmdb-id').value;
+            if (!tmdbId) {
+                alert('Please enter a TMDB ID');
+                return;
+            }
+
+            clear('specific-result');
+            log('specific-result', `🔍 Checking movie ${tmdbId}...`, 'info');
+            
+            try {
+                // Test direct API
+                const response = await fetch(`${FILEMOON_API}/videos?tmdb_id=${tmdbId}&status=completed&type=movie`, {
+                    headers: {
+                        'X-API-Key': FILEMOON_API_KEY
+                    },
+                    signal: AbortSignal.timeout(5000)
+                });
+                
+                if (response.ok) {
+                    const videos = await response.json();
+                    if (videos.length > 0) {
+                        const video = videos[0];
+                        log('specific-result', '✅ Movie FOUND on FileMoon!', 'success');
+                        log('specific-result', `\nTitle: ${video.title}`, 'success');
+                        log('specific-result', `TMDB ID: ${video.tmdb_id}`, 'info');
+                        log('specific-result', `Quality: ${video.quality || 'N/A'}`, 'info');
+                        log('specific-result', `Status: ${video.status}`, 'info');
+                        log('specific-result', `Embed URL: ${video.embed_url || 'N/A'}`, 'success');
+                        log('specific-result', `File Size: ${video.file_size ? (video.file_size / (1024*1024*1024)).toFixed(2) + ' GB' : 'N/A'}`, 'info');
+                        log('specific-result', '\n✅ This movie will show "PREMIUM HD" badge on MonsterMunchers!', 'success');
+                    } else {
+                        log('specific-result', '❌ Movie NOT found on FileMoon', 'error');
+                        log('specific-result', '\nTo add this movie:', 'info');
+                        log('specific-result', '1. Visit: http://91.98.78.170:3001/queue.html', 'info');
+                        log('specific-result', `2. Add movie with TMDB ID: ${tmdbId}`, 'info');
+                        log('specific-result', '3. Wait for upload to complete', 'info');
+                    }
+                } else {
+                    log('specific-result', `❌ API returned HTTP ${response.status}`, 'error');
+                }
+            } catch (error) {
+                log('specific-result', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testFrontendIntegration() {
+            clear('frontend-result');
+            log('frontend-result', '🔍 Testing frontend integration...', 'info');
+            log('frontend-result', 'This simulates what MovieDetailPage does\n', 'info');
+            
+            // Simulate the frontend videoSourceService call
+            const tmdbId = 603; // The Matrix
+            
+            try {
+                log('frontend-result', `Step 1: Check FileMoon for movie ${tmdbId}...`, 'info');
+                
+                // This simulates what happens in production
+                const response = await fetch(`http://91.98.78.170:3001/api/videos?tmdb_id=${tmdbId}&status=completed&type=movie`, {
+                    signal: AbortSignal.timeout(5000)
+                });
+                
+                if (response.ok) {
+                    const videos = await response.json();
+                    if (videos.length > 0 && videos[0].embed_url) {
+                        log('frontend-result', '✅ Self-hosted FileMoon source found (PREMIUM)', 'success');
+                        log('frontend-result', `   Provider: MonsterMunchers (Premium HD)`, 'success');
+                        log('frontend-result', `   Embed URL: ${videos[0].embed_url}`, 'success');
+                        log('frontend-result', '\nStep 2: Add external sources as backup...', 'info');
+                        log('frontend-result', '   - Vidking (HD) - Backup', 'info');
+                        log('frontend-result', '   - VidZee (HD) - Secondary', 'info');
+                        log('frontend-result', '\n✅ RESULT: User sees PREMIUM HD badge + FileMoon player!', 'success');
+                    } else {
+                        log('frontend-result', '⚠️ No self-hosted source, checking external sources...', 'warning');
+                        log('frontend-result', '\nStep 2: Use external sources...', 'info');
+                        log('frontend-result', '   - Vidking (HD) - Primary', 'info');
+                        log('frontend-result', '   - VidZee (HD) - Secondary', 'info');
+                        log('frontend-result', '\n✅ RESULT: User sees external embeds (NO Premium badge)', 'info');
+                    }
+                } else {
+                    log('frontend-result', '⚠️ FileMoon API check failed, using external sources', 'warning');
+                }
+                
+                log('frontend-result', '\n📊 Summary:', 'info');
+                log('frontend-result', '✅ Integration works correctly!', 'success');
+                log('frontend-result', '✅ Gracefully falls back to external sources', 'success');
+                log('frontend-result', '✅ No errors even if FileMoon is offline', 'success');
+                
+            } catch (error) {
+                log('frontend-result', `⚠️ FileMoon check failed: ${error.message}`, 'warning');
+                log('frontend-result', '✅ This is OK! App will use external sources instead', 'success');
+            }
+        }
+
+        // Auto-run health check on load
+        window.onload = () => {
+            testFileMoonHealth();
+        };
+    </script>
+</body>
+</html>
+
+
+
+

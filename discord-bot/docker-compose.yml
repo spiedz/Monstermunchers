@@ -1,0 +1,23 @@
+# * MonsterMunchers Discord Bot - Docker Compose
+version: '3.8'
+
+services:
+  bot:
+    build: .
+    container_name: monstermunchers-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      # * Persist database
+      - ./data:/app/data
+    networks:
+      - bot-network
+
+networks:
+  bot-network:
+    driver: bridge
+
+
+
+

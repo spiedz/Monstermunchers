@@ -1,0 +1,2122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Queue Manager - MonsterMunchers Uploader</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        
+        .seedbox-banner {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .seedbox-banner h3 {
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .seedbox-banner p {
+            margin: 5px 0;
+            opacity: 0.95;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .stat-card .value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .section {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .section h2 {
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .button-secondary {
+            background: #764ba2;
+        }
+
+        .button-secondary:hover {
+            background: #633c8a;
+        }
+
+        .button-danger {
+            background: #dc3545;
+        }
+
+        .button-danger:hover {
+            background: #c82333;
+        }
+
+        .queue-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .queue-table th,
+        .queue-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .queue-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .queue-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-queued { background: #ffeaa7; color: #fdcb6e; }
+        .status-downloading { background: #74b9ff; color: #0984e3; }
+        .status-uploading { background: #a29bfe; color: #6c5ce7; }
+        .status-completed { background: #00b894; color: white; }
+        .status-failed { background: #ff7675; color: white; }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .bulk-textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 14px;
+            resize: vertical;
+        }
+
+        .bulk-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .help-text {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .results {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            background: #f8f9fa;
+        }
+
+        .results.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .results.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .nav-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 6px;
+            transition: background 0.3s;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Active Downloads Styling */
+        .download-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .download-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .download-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #333;
+        }
+
+        .download-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* Status Pipeline */
+        .status-pipeline {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+            flex-wrap: wrap;
+        }
+
+        .pipeline-step {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .pipeline-step.done {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .pipeline-step.active {
+            background: #d1ecf1;
+            color: #0c5460;
+            animation: pulse 2s infinite;
+        }
+
+        .pipeline-step.pending {
+            background: #f8f9fa;
+            color: #6c757d;
+        }
+
+        .pipeline-arrow {
+            color: #6c757d;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 24px;
+            background: #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .download-info {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .info-item {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-retry {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-retry:hover {
+            background: #138496;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #c82333;
+        }
+        
+        .btn-info {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-info:hover {
+            background: #5a6268;
+        }
+
+        /* Diagnostics */
+        .diagnostics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .diagnostic-item {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .diagnostic-item.healthy {
+            border-left-color: #00b894;
+        }
+
+        .diagnostic-item.warning {
+            border-left-color: #fdcb6e;
+        }
+
+        .diagnostic-item.error {
+            border-left-color: #ff7675;
+        }
+
+        .diagnostic-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .diagnostic-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* Failed Videos Section */
+        .failed-video {
+            background: #fff5f5;
+            border: 1px solid #ff7675;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .failed-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .failed-title {
+            font-weight: 600;
+            color: #d63031;
+        }
+
+        .failed-reason {
+            color: #666;
+            font-size: 0.9rem;
+            margin: 8px 0;
+        }
+
+        .video-details {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="nav-link">← Back to Dashboard</a>
+        
+        <h1>🎬 Upload Queue Manager</h1>
+        
+        <!-- Seedbox Status Banner -->
+        <div class="seedbox-banner">
+            <h3>🌱 Seedbox Mode ACTIVE - DMCA Protected!</h3>
+            <p>✅ All torrenting happens on seedbox (not your VPS)</p>
+            <p>✅ Seeding stopped immediately after download</p>
+            <p>✅ Fast downloads (10Gbps) · Unlimited bandwidth</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Videos</h3>
+                <div class="value" id="stat-total">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Queued</h3>
+                <div class="value" id="stat-queued">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Downloading</h3>
+                <div class="value" id="stat-downloading">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Uploading</h3>
+                <div class="value" id="stat-uploading">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Completed</h3>
+                <div class="value" id="stat-completed">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Failed</h3>
+                <div class="value" id="stat-failed">0</div>
+            </div>
+        </div>
+
+        <!-- Single Video Add -->
+        <div class="section">
+            <h2>Add Single Movie</h2>
+            <div class="input-group">
+                <input type="text" id="movie-title" placeholder="Movie title (e.g., The Matrix)">
+                <input type="number" id="movie-tmdb" placeholder="TMDB ID (optional)">
+                <input type="number" id="movie-priority" placeholder="Priority (0-100)" value="0" min="0" max="100">
+                <button onclick="addSingleMovie()">Add to Queue</button>
+            </div>
+            <div id="single-result"></div>
+        </div>
+
+        <!-- Add TV Show Episode -->
+        <div class="section">
+            <h2>📺 Add TV Show Episode</h2>
+            <div class="help-text" style="margin-bottom: 10px;">
+                ✨ <strong>Enhanced Filtering:</strong> Now using Sonarr-quality filtering logic to prevent season packs and ensure correct episode selection!
+            </div>
+            <div class="input-group">
+                <input type="text" id="tv-title" placeholder="Show name (e.g., Breaking Bad)" onblur="lookupTVShow()">
+                <input type="number" id="tv-season" placeholder="Season #" min="1" onchange="getSeasonEpisodeCount()">
+                <input type="number" id="tv-episode" placeholder="Episode #" min="1">
+                <input type="number" id="tv-tmdb" placeholder="TMDB ID (optional)" onchange="getSeasonEpisodeCount()">
+                <input type="number" id="tv-priority" placeholder="Priority (0-100)" value="0" min="0" max="100">
+                <button onclick="addTVEpisode()">Add Episode to Queue</button>
+            </div>
+            <div style="margin-top: 10px;">
+                <button onclick="addFullSeason()" class="button-secondary">Add Full Season (<span id="episode-count-display">?</span> episodes)</button>
+                <span class="help-text" style="margin-left: 10px;">Adds all episodes from the season above</span>
+            </div>
+            <div id="tv-result"></div>
+        </div>
+
+        <!-- Add Season Pack -->
+        <div class="section">
+            <h2>📦 Add Complete Season Pack</h2>
+            <div class="help-text" style="margin-bottom: 10px;">
+                🚀 <strong>Automated Season Pack System:</strong> Searches for season packs (1080p), downloads once, and creates individual entries for all episodes!
+            </div>
+            <div class="input-group">
+                <input type="text" id="pack-title" placeholder="Show name (e.g., Breaking Bad)" onblur="lookupSeasonPackShow()">
+                <input type="number" id="pack-season" placeholder="Season #" min="1" onchange="getSeasonPackInfo()">
+                <input type="number" id="pack-tmdb" placeholder="TMDB ID (auto-filled)" onchange="getSeasonPackInfo()" style="background: #e8f5e9;">
+                <button onclick="addSeasonPack()">🔍 Find & Add Season Pack (1080p)</button>
+            </div>
+            <div id="season-pack-info" style="margin-top: 10px; padding: 10px; background: #f0f8ff; border-radius: 5px; display: none;">
+                <strong>Season Info:</strong>
+                <div id="season-pack-details"></div>
+            </div>
+            <div id="season-pack-result"></div>
+        </div>
+
+        <!-- Add Complete Series -->
+        <div class="section">
+            <h2>📺 Add Complete Series (All Seasons)</h2>
+            <div class="help-text" style="margin-bottom: 10px;">
+                🎬 <strong>Complete Series System:</strong> Searches for individual season packs (S01, S02, etc.) for each season, finds the best torrent for each, and creates entries for ALL episodes across ALL seasons!
+            </div>
+            <div class="input-group">
+                <input type="text" id="series-title" placeholder="Show name (e.g., Breaking Bad)" onblur="lookupCompleteSeriesShow()">
+                <input type="number" id="series-tmdb" placeholder="TMDB ID (auto-filled)" onchange="getCompleteSeriesInfo()" style="background: #e8f5e9;">
+                <button onclick="addCompleteSeries()">🔍 Find & Add Complete Series (1080p)</button>
+            </div>
+            <div id="complete-series-info" style="margin-top: 10px; padding: 10px; background: #fff3cd; border-radius: 5px; display: none;">
+                <strong>Series Info:</strong>
+                <div id="complete-series-details"></div>
+            </div>
+            <div id="complete-series-result"></div>
+        </div>
+
+        <!-- Bulk Add from JSON -->
+        <div class="section">
+            <h2>Bulk Add Movies (JSON)</h2>
+            <div class="help-text">
+                Enter movies as JSON array. <strong>TMDB ID is optional</strong> - system will auto-search if not provided.<br>
+                Format: <code>[{"title": "Movie Title", "tmdb_id": 123, "priority": 0}, ...]</code>
+            </div>
+            <textarea class="bulk-textarea" id="bulk-json-input" placeholder='[
+  {"title": "The Matrix", "tmdb_id": 603, "priority": 10},
+  {"title": "Inception", "priority": 5},
+  {"title": "The Dark Knight"}
+]'></textarea>
+            <button onclick="bulkAddFromJSON()" class="button-secondary">Bulk Add from JSON</button>
+            <div id="bulk-json-result"></div>
+        </div>
+
+        <!-- Bulk Add from CSV -->
+        <div class="section">
+            <h2>Bulk Add Movies (CSV)</h2>
+            <div class="help-text">
+                Enter one movie per line. Format: Title, TMDB_ID (optional), Priority (optional)
+            </div>
+            <textarea class="bulk-textarea" id="bulk-csv-input" placeholder="The Matrix, 603, 10
+Inception, 27205, 5
+The Dark Knight"></textarea>
+            <button onclick="bulkAddFromCSV()" class="button-secondary">Bulk Add from CSV</button>
+            <div id="bulk-csv-result"></div>
+        </div>
+
+        <!-- Bulk Add TV Season Packs -->
+        <div class="section">
+            <h2>📺 Bulk Add Complete Season Packs (JSON)</h2>
+            <div class="help-text">
+                Add complete seasons in bulk! System will search for complete season packs and create entries for ALL episodes.<br>
+                Format: <code>[{"title": "Series Name", "tmdb_id": 123, "season": 1, "priority": 10}, ...]</code><br>
+                <strong>Note:</strong> Each season requires a separate entry. TMDB ID is recommended for accurate matching.
+            </div>
+            <textarea class="bulk-textarea" id="bulk-seasons-input" placeholder='[
+  {"title": "Breaking Bad", "tmdb_id": 1396, "season": 1, "priority": 10},
+  {"title": "Breaking Bad", "tmdb_id": 1396, "season": 2, "priority": 10},
+  {"title": "The Walking Dead", "tmdb_id": 1402, "season": 1, "priority": 8}
+]'></textarea>
+            <button onclick="bulkAddSeasonPacks()" class="button-secondary" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">📺 Bulk Add Season Packs</button>
+            <div id="bulk-seasons-result"></div>
+        </div>
+
+        <!-- Auto Movie Discovery -->
+        <div class="section">
+            <h2>🤖 Auto Movie Discovery</h2>
+            <div class="help-text">
+                Automatically discover and add 10 popular movies from TMDB that aren't in your database yet.
+            </div>
+            <div style="display: flex; gap: 15px; align-items: center; margin-top: 15px;">
+                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                    <input type="checkbox" id="auto-discovery-toggle" onchange="toggleAutoDiscovery()" style="width: 20px; height: 20px; cursor: pointer;">
+                    <span style="font-weight: 600;">Enable Auto Discovery</span>
+                </label>
+                <button onclick="runDiscoveryNow()" class="button-secondary" style="background: #17a2b8;">
+                    🔍 Run Discovery Now
+                </button>
+                <button onclick="loadDiscoveryConfig()" class="btn-small btn-info">
+                    ⚙️ Settings
+                </button>
+            </div>
+            <div id="discovery-status" style="margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 6px; display: none;">
+                <div id="discovery-info"></div>
+            </div>
+            <div id="discovery-result"></div>
+        </div>
+
+        <!-- System Diagnostics -->
+        <div class="section">
+            <h2>🔧 System Diagnostics</h2>
+            <div id="diagnostics"></div>
+        </div>
+
+        <!-- Active Downloads & Uploads -->
+        <div class="section">
+            <h2>📥 Active Processing</h2>
+            <div id="active-downloads"></div>
+        </div>
+
+        <!-- Failed Videos -->
+        <div class="section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="margin: 0;">❌ Failed Videos</h2>
+                <button onclick="retryAllFailed()" class="button-secondary" style="background: #17a2b8;">
+                    🔄 Retry All Failed
+                </button>
+            </div>
+            <div id="failed-videos"></div>
+        </div>
+
+        <!-- Current Queue -->
+        <div class="section">
+            <h2>⏳ Queued Movies</h2>
+            <button onclick="loadQueue()" class="button-secondary">Refresh Queue</button>
+            <div id="queue-list"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://91.98.78.170:3001';
+        const API_KEY = 'monstermunchers_secret_2025';
+        let updateInterval;
+
+        // Helper: Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Helper: Format bytes
+        function formatBytes(bytes) {
+            if (!bytes) return 'N/A';
+            const gb = bytes / (1024 * 1024 * 1024);
+            return gb.toFixed(2) + ' GB';
+        }
+        
+        // * Format duration in seconds to human-readable string
+        function formatDuration(seconds) {
+            if (!seconds || seconds < 0) return '0s';
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = Math.floor(seconds % 60);
+            if (h > 0) return `${h}h ${m}m ${s}s`;
+            if (m > 0) return `${m}m ${s}s`;
+            return `${s}s`;
+        }
+
+        // Render active downloads/uploads
+        function renderActiveVideos(videos) {
+            const container = document.getElementById('active-downloads');
+            
+            if (videos.length === 0) {
+                container.innerHTML = '<div class="empty-state">No active downloads or uploads</div>';
+                return;
+            }
+            
+            container.innerHTML = videos.map(video => {
+                const isUploading = video.status === 'uploading';
+                const progress = isUploading 
+                    ? ((video.upload_progress || 0) * 100).toFixed(1)
+                    : ((video.download_progress || 0) * 100).toFixed(1);
+                
+                const statusClass = isUploading ? 'status-uploading' : 'status-downloading';
+                const statusIcon = isUploading ? '📤' : '📥';
+                
+                // * Format title for TV shows
+                let displayTitle = video.title || 'Unknown';
+                if (video.type === 'tv' && video.season && video.episode) {
+                    const seasonStr = video.season.toString().padStart(2, '0');
+                    const episodeStr = video.episode.toString().padStart(2, '0');
+                    displayTitle = `${video.title} S${seasonStr}E${episodeStr}`;
+                }
+                
+                // * Determine pipeline stages based on progress
+                let pipeline1State = 'pending', pipeline2State = 'pending', pipeline3State = 'pending';
+                
+                if (video.status === 'downloading') {
+                    // * Progress now shows actual qBittorrent % (0-100%)
+                    if (video.download_progress >= 0.99) {
+                        // * Download complete, file ready or transferring to VPS
+                        pipeline1State = 'done';
+                        pipeline2State = 'done';  // Transfer is instant for season packs
+                    } else if (video.download_progress > 0) {
+                        // * Actively downloading on seedbox
+                        pipeline1State = 'active';
+                    } else {
+                        // * Just started
+                        pipeline1State = 'active';
+                    }
+                } else if (video.status === 'uploading') {
+                    pipeline1State = 'done';
+                    pipeline2State = 'done';
+                    pipeline3State = 'active';
+                }
+                
+                const statusPipeline = `
+                    <div class="status-pipeline">
+                        <span class="pipeline-step ${pipeline1State}">${pipeline1State === 'done' ? '✅' : pipeline1State === 'active' ? '⏳' : '⏸️'} Seedbox Download</span>
+                        <span class="pipeline-arrow">→</span>
+                        <span class="pipeline-step ${pipeline2State}">${pipeline2State === 'done' ? '✅' : pipeline2State === 'active' ? '⏳' : '⏸️'} Transfer to VPS</span>
+                        <span class="pipeline-arrow">→</span>
+                        <span class="pipeline-step ${pipeline3State}">${pipeline3State === 'done' ? '✅' : pipeline3State === 'active' ? '⏳' : '⏸️'} Upload to SeekStreaming</span>
+                    </div>
+                `;
+                
+                // * Calculate time elapsed
+                const startTime = video.started_at ? new Date(video.started_at) : new Date(video.created_at);
+                const elapsed = Math.floor((Date.now() - startTime.getTime()) / 1000);
+                const elapsedStr = formatDuration(elapsed);
+                
+                // * Estimate time remaining
+                const progressNum = isUploading ? (video.upload_progress || 0) : (video.download_progress || 0);
+                const eta = progressNum > 0.01 ? formatDuration(Math.floor((elapsed / progressNum) * (1 - progressNum))) : '∞';
+                
+                return `
+                    <div class="download-item">
+                        <div class="download-header">
+                            <div class="download-title">${escapeHtml(displayTitle)}</div>
+                            <div class="download-status ${statusClass}">${statusIcon} ${isUploading ? 'Uploading' : 'Downloading'}</div>
+                        </div>
+                        ${statusPipeline}
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${progress}%">${progress}%</div>
+                        </div>
+                        <div class="download-info">
+                            ${video.torrent_hash ? `<div class="info-item">🔑 Hash: ${video.torrent_hash.substring(0, 12)}...</div>` : ''}
+                            ${video.file_size ? `<div class="info-item">📦 ${formatBytes(video.file_size)}</div>` : ''}
+                            <div class="info-item">🆔 ID: ${video.id}</div>
+                            <div class="info-item">⏱️ Elapsed: ${elapsedStr}</div>
+                            <div class="info-item">⏳ ETA: ${eta}</div>
+                            ${video.file_path ? `<div class="info-item">📁 ${video.file_path.split('/').pop()}</div>` : ''}
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn-small btn-retry" onclick="retryVideo(${video.id})" title="Restart this download from scratch">
+                                🔄 Retry
+                            </button>
+                            <button class="btn-small btn-delete" onclick="cancelVideo(${video.id})" title="Cancel and remove this video">
+                                ❌ Cancel
+                            </button>
+                            <button class="btn-small btn-info" onclick="showVideoDetails(${video.id})" title="View detailed logs and info">
+                                ℹ️ Details
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render failed videos
+        function renderFailedVideos(videos) {
+            const container = document.getElementById('failed-videos');
+            
+            if (videos.length === 0) {
+                container.innerHTML = '<div class="empty-state">No failed videos</div>';
+                return;
+            }
+            
+            container.innerHTML = videos.map(video => {
+                const errorMsg = video.error_message || 'No error message available';
+                const failedTime = video.updated_at ? new Date(video.updated_at).toLocaleString() : 'Unknown';
+                
+                // * Format title for TV shows
+                let displayTitle = video.title || 'Unknown';
+                if (video.type === 'tv' && video.season && video.episode) {
+                    const seasonStr = video.season.toString().padStart(2, '0');
+                    const episodeStr = video.episode.toString().padStart(2, '0');
+                    displayTitle = `${video.title} S${seasonStr}E${episodeStr}`;
+                }
+                
+                return `
+                    <div class="failed-video">
+                        <div class="failed-header">
+                            <div class="failed-title">❌ ${escapeHtml(displayTitle)}</div>
+                        </div>
+                        <div class="failed-reason">
+                            <strong>Reason:</strong> ${escapeHtml(errorMsg)}
+                        </div>
+                        <div class="video-details">
+                            🆔 ID: ${video.id} | 
+                            ⏰ Failed: ${failedTime}
+                            ${video.torrent_hash ? ` | 🔑 Hash: ${video.torrent_hash.substring(0, 12)}...` : ''}
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn-small btn-retry" onclick="retryVideo(${video.id})">
+                                🔄 Retry
+                            </button>
+                            <button class="btn-small btn-delete" onclick="deleteVideo(${video.id})">
+                                🗑️ Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render diagnostics
+        function renderDiagnostics(stats, apiStatus) {
+            const container = document.getElementById('diagnostics');
+            
+            const queueHealth = stats.downloading <= 3 && stats.queued > 0 ? 'healthy' : stats.downloading > 3 ? 'warning' : 'healthy';
+            const failRate = stats.total > 0 ? ((stats.failed / stats.total) * 100).toFixed(1) : 0;
+            const failHealth = failRate < 20 ? 'healthy' : failRate < 40 ? 'warning' : 'error';
+            
+            container.innerHTML = `
+                <div class="diagnostics-grid">
+                    <div class="diagnostic-item ${apiStatus ? 'healthy' : 'error'}">
+                        <div class="diagnostic-label">API Status</div>
+                        <div class="diagnostic-value">${apiStatus ? '✅ Online' : '❌ Offline'}</div>
+                    </div>
+                    <div class="diagnostic-item ${queueHealth}">
+                        <div class="diagnostic-label">Active Downloads</div>
+                        <div class="diagnostic-value">${stats.downloading} / 3 max</div>
+                    </div>
+                    <div class="diagnostic-item ${failHealth}">
+                        <div class="diagnostic-label">Failure Rate</div>
+                        <div class="diagnostic-value">${failRate}%</div>
+                    </div>
+                    <div class="diagnostic-item ${stats.completed > 0 ? 'healthy' : 'warning'}">
+                        <div class="diagnostic-label">Success Rate</div>
+                        <div class="diagnostic-value">${stats.total > 0 ? ((stats.completed / stats.total) * 100).toFixed(1) : 0}%</div>
+                    </div>
+                    <div class="diagnostic-item healthy">
+                        <div class="diagnostic-label">Queue Status</div>
+                        <div class="diagnostic-value">${stats.queued} waiting</div>
+                    </div>
+                    <div class="diagnostic-item ${stats.uploading > 0 ? 'healthy' : 'warning'}">
+                        <div class="diagnostic-label">Upload Status</div>
+                        <div class="diagnostic-value">${stats.uploading > 0 ? `${stats.uploading} uploading` : 'Idle'}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Retry a failed video
+        async function retryVideo(videoId) {
+            if (!confirm(`Retry video ${videoId}?`)) return;
+            
+            try {
+                const response = await fetch(`${API_URL}/api/videos/${videoId}/retry`, {
+                    method: 'POST',
+                    headers: {
+                        'X-API-Key': API_KEY
+                    }
+                });
+                
+                if (response.ok) {
+                    alert(`✅ Video ${videoId} queued for retry!`);
+                    loadStats();
+                    loadQueue();
+                } else {
+                    const result = await response.json();
+                    alert(`❌ Error: ${result.error}`);
+                }
+            } catch (error) {
+                alert(`❌ Error: ${error.message}`);
+            }
+        }
+
+        // Retry all failed videos
+        async function retryAllFailed() {
+            const failedCount = parseInt(document.getElementById('stat-failed').textContent) || 0;
+            
+            if (failedCount === 0) {
+                alert('No failed videos to retry!');
+                return;
+            }
+            
+            if (!confirm(`Retry all ${failedCount} failed videos?\n\nThis will reset them back to the queue.`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/api/videos/retry-all-failed`, {
+                    method: 'POST',
+                    headers: {
+                        'X-API-Key': API_KEY
+                    }
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    alert(`✅ ${result.message}\n\n${result.count} videos have been moved back to the queue!`);
+                    loadStats();
+                    loadQueue();
+                } else {
+                    const error = await response.json();
+                    alert(`❌ Failed to retry all videos: ${error.error || response.statusText}`);
+                }
+            } catch (error) {
+                alert(`❌ Error: ${error.message}`);
+            }
+        }
+
+        // Delete a video
+        async function deleteVideo(videoId) {
+            if (!confirm(`Are you sure you want to delete video ${videoId}?`)) return;
+            
+            try {
+                const response = await fetch(`${API_URL}/api/videos/${videoId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-API-Key': API_KEY
+                    }
+                });
+                
+                if (response.ok) {
+                    alert(`✅ Video ${videoId} deleted!`);
+                    loadStats();
+                    loadQueue();
+                } else {
+                    const result = await response.json();
+                    alert(`❌ Error: ${result.error}`);
+                }
+            } catch (error) {
+                alert(`❌ Error: ${error.message}`);
+            }
+        }
+        
+        // * Cancel an actively processing video
+        async function cancelVideo(videoId) {
+            if (!confirm(`⚠️ Cancel and remove video ${videoId}?\n\nThis will:\n- Stop the download/upload\n- Remove the torrent from seedbox\n- Delete the video from database`)) return;
+            
+            try {
+                const response = await fetch(`${API_URL}/api/videos/${videoId}/cancel`, {
+                    method: 'POST',
+                    headers: {
+                        'X-API-Key': API_KEY
+                    }
+                });
+                
+                if (response.ok) {
+                    alert(`✅ Video ${videoId} cancelled and removed!`);
+                    loadStats();
+                    loadQueue();
+                } else {
+                    const result = await response.json();
+                    alert(`❌ Error: ${result.error}`);
+                }
+            } catch (error) {
+                alert(`❌ Error: ${error.message}`);
+            }
+        }
+        
+        // * Show detailed information about a video
+        async function showVideoDetails(videoId) {
+            try {
+                const response = await fetch(`${API_URL}/api/videos/${videoId}`, {
+                    headers: {
+                        'X-API-Key': API_KEY
+                    }
+                });
+                
+                if (response.ok) {
+                    const video = await response.json();
+                    const details = `
+📊 Video Details (ID: ${video.id})
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📽️ Title: ${video.title || 'N/A'}
+📺 TMDB ID: ${video.tmdb_id || 'N/A'}
+🎬 Status: ${video.status}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⬇️ Download Progress: ${((video.download_progress || 0) * 100).toFixed(1)}%
+📤 Upload Progress: ${((video.upload_progress || 0) * 100).toFixed(1)}%
+📦 File Size: ${formatBytes(video.file_size)}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔑 Torrent Hash: ${video.torrent_hash || 'N/A'}
+📁 File Path: ${video.file_path || 'N/A'}
+🎥 Embed URL: ${video.embed_url || 'Not uploaded yet'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⏰ Created: ${new Date(video.created_at).toLocaleString()}
+⏱️ Updated: ${new Date(video.updated_at).toLocaleString()}
+${video.started_at ? `🚀 Started: ${new Date(video.started_at).toLocaleString()}` : ''}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+${video.error_message ? `❌ Error: ${video.error_message}` : '✅ No errors'}
+                    `;
+                    alert(details);
+                } else {
+                    alert(`❌ Failed to load video details`);
+                }
+            } catch (error) {
+                alert(`❌ Error: ${error.message}`);
+            }
+        }
+
+        // Load stats and active downloads
+        async function loadStats() {
+            let apiOnline = true;
+            try {
+                const response = await fetch(`${API_URL}/api/stats?t=${Date.now()}`, {
+                    cache: 'no-store'
+                });
+                
+                if (!response.ok) {
+                    apiOnline = false;
+                    throw new Error('API returned error');
+                }
+                
+                const stats = await response.json();
+                
+                document.getElementById('stat-total').textContent = stats.total || 0;
+                document.getElementById('stat-queued').textContent = stats.queued || 0;
+                document.getElementById('stat-downloading').textContent = stats.downloading || 0;
+                document.getElementById('stat-uploading').textContent = stats.uploading || 0;
+                document.getElementById('stat-completed').textContent = stats.completed || 0;
+                document.getElementById('stat-failed').textContent = stats.failed || 0;
+                
+                // Render diagnostics
+                renderDiagnostics(stats, apiOnline);
+                
+                // Load active videos (downloading + uploading)
+                const [downloadingResponse, uploadingResponse, failedResponse] = await Promise.all([
+                    fetch(`${API_URL}/api/videos?status=downloading&limit=50&t=${Date.now()}`, { cache: 'no-store' }),
+                    fetch(`${API_URL}/api/videos?status=uploading&limit=50&t=${Date.now()}`, { cache: 'no-store' }),
+                    fetch(`${API_URL}/api/videos?status=failed&limit=100&t=${Date.now()}`, { cache: 'no-store' })
+                ]);
+                
+                if (downloadingResponse.ok && uploadingResponse.ok && failedResponse.ok) {
+                    const downloading = await downloadingResponse.json();
+                    const uploading = await uploadingResponse.json();
+                    const failed = await failedResponse.json();
+                    
+                    // Combine and render active videos
+                    const activeVideos = [...downloading, ...uploading];
+                    renderActiveVideos(activeVideos);
+                    
+                    // Render failed videos
+                    renderFailedVideos(failed);
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+                apiOnline = false;
+                
+                // Show error state in diagnostics
+                const emptyStats = {
+                    total: 0,
+                    queued: 0,
+                    downloading: 0,
+                    uploading: 0,
+                    completed: 0,
+                    failed: 0
+                };
+                renderDiagnostics(emptyStats, apiOnline);
+            }
+        }
+
+        // Load queue
+        async function loadQueue() {
+            try {
+                const response = await fetch(`${API_URL}/api/queue`, {
+                    headers: { 'X-API-Key': API_KEY }
+                });
+                const queue = await response.json();
+                
+                const queueList = document.getElementById('queue-list');
+                
+                if (queue.length === 0) {
+                    queueList.innerHTML = '<div class="empty-state">No videos in queue</div>';
+                    return;
+                }
+
+                let html = `
+                    <table class="queue-table">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Type</th>
+                                <th>TMDB ID</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Added</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                queue.forEach(video => {
+                    const addedDate = new Date(video.created_at).toLocaleString();
+                    
+                    // * Format title based on type
+                    let displayTitle = video.title;
+                    let typeDisplay = video.type || 'movie';
+                    
+                    if (video.type === 'tv' && video.season && video.episode) {
+                        const seasonStr = video.season.toString().padStart(2, '0');
+                        const episodeStr = video.episode.toString().padStart(2, '0');
+                        displayTitle = `${video.title} S${seasonStr}E${episodeStr}`;
+                        typeDisplay = '📺 TV';
+                    } else {
+                        typeDisplay = '🎬 Movie';
+                    }
+                    
+                    html += `
+                        <tr>
+                            <td>${displayTitle}</td>
+                            <td>${typeDisplay}</td>
+                            <td>${video.tmdb_id || 'N/A'}</td>
+                            <td>${video.priority || 0}</td>
+                            <td><span class="status status-${video.status}">${video.status}</span></td>
+                            <td>${addedDate}</td>
+                        </tr>
+                    `;
+                });
+
+                html += '</tbody></table>';
+                queueList.innerHTML = html;
+            } catch (error) {
+                console.error('Error loading queue:', error);
+                document.getElementById('queue-list').innerHTML = 
+                    '<div class="empty-state">Error loading queue</div>';
+            }
+        }
+
+        // Add single movie
+        async function addSingleMovie() {
+            console.log('🔍 addSingleMovie() called');
+            const title = document.getElementById('movie-title').value.trim();
+            const tmdb_id = document.getElementById('movie-tmdb').value.trim();
+            const priority = parseInt(document.getElementById('movie-priority').value) || 0;
+
+            console.log('📝 Input values:', { title, tmdb_id, priority });
+
+            if (!title) {
+                showResult('single-result', 'Please enter a movie title', false);
+                return;
+            }
+
+            showResult('single-result', '⏳ Searching for torrents...', true);
+
+            try {
+                const payload = { title, type: 'movie', priority };
+                if (tmdb_id) payload.tmdb_id = parseInt(tmdb_id);
+
+                console.log('📤 Sending request:', payload);
+
+                const response = await fetch(`${API_URL}/api/videos`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-API-Key': API_KEY
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                console.log('📥 Response status:', response.status);
+                const result = await response.json();
+                console.log('📥 Response data:', result);
+
+                if (response.ok) {
+                    showResult('single-result', `✅ Added "${title}" to queue!`, true);
+                    document.getElementById('movie-title').value = '';
+                    document.getElementById('movie-tmdb').value = '';
+                    document.getElementById('movie-priority').value = '0';
+                    loadStats();
+                    loadQueue();
+                } else {
+                    showResult('single-result', `❌ Error: ${result.error}`, false);
+                }
+            } catch (error) {
+                console.error('❌ Error:', error);
+                showResult('single-result', `❌ Error: ${error.message}`, false);
+            }
+        }
+
+        // * Lookup TV show on TMDB (auto-fill TMDB ID)
+        async function lookupTVShow() {
+            const title = document.getElementById('tv-title').value.trim();
+            
+            if (!title) return;
+            
+            try {
+                const response = await fetch(`${API_URL}/api/tmdb/tv/search?title=${encodeURIComponent(title)}`);
+                
+                if (response.ok) {
+                    const show = await response.json();
+                    document.getElementById('tv-tmdb').value = show.tmdb_id;
+                    console.log(`✅ Found show: ${show.name} (TMDB ID: ${show.tmdb_id})`);
+                    
+                    // * Auto-fetch episode count if season is set
+                    getSeasonEpisodeCount();
+                }
+            } catch (error) {
+                // * Silently fail - user can still add manually
+                console.log('Could not auto-lookup show:', error);
+            }
+        }
+        
+        // * Get episode count for a season from TMDB
+        async function getSeasonEpisodeCount() {
+            const tmdbId = document.getElementById('tv-tmdb').value.trim();
+            const season = document.getElementById('tv-season').value;
+            
+            if (!tmdbId || !season) {
+                document.getElementById('episode-count-display').textContent = '?';
+                return;
+            }
+            
+            try {
+                document.getElementById('episode-count-display').textContent = '...';
+                
+                const response = await fetch(`${API_URL}/api/tmdb/tv/${tmdbId}/season/${season}`);
+                
+                if (response.ok) {
+                    const seasonData = await response.json();
+                    const episodeCount = seasonData.episode_count;
+                    
+                    document.getElementById('episode-count-display').textContent = episodeCount;
+                    
+                    // * Store for addFullSeason function
+                    window.cachedEpisodeCount = episodeCount;
+                    
+                    console.log(`✅ Season ${season} has ${episodeCount} episodes`);
+                } else {
+                    document.getElementById('episode-count-display').textContent = '?';
+                    window.cachedEpisodeCount = null;
+                }
+            } catch (error) {
+                console.log('Could not fetch episode count:', error);
+                document.getElementById('episode-count-display').textContent = '?';
+                window.cachedEpisodeCount = null;
+            }
+        }
+        
+        // * Add TV Show Episode
+        async function addTVEpisode() {
+            console.log('📺 addTVEpisode() called');
+            const title = document.getElementById('tv-title').value.trim();
+            const season = parseInt(document.getElementById('tv-season').value);
+            const episode = parseInt(document.getElementById('tv-episode').value);
+            const tmdb_id = document.getElementById('tv-tmdb').value.trim();
+            const priority = parseInt(document.getElementById('tv-priority').value) || 0;
+
+            console.log('📝 Input values:', { title, season, episode, tmdb_id, priority });
+
+            if (!title || !season || !episode) {
+                showResult('tv-result', 'Please enter show name, season, and episode', false);
+                return;
+            }
+
+            showResult('tv-result', '⏳ Adding TV episode...', true);
+
+            try {
+                const payload = {
+                    title,
+                    type: 'tv',
+                    season,
+                    episode,
+                    priority
+                };
+                if (tmdb_id) payload.tmdb_id = parseInt(tmdb_id);
+
+                console.log('📤 Sending request:', payload);
+
+                const response = await fetch(`${API_URL}/api/videos`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-API-Key': API_KEY
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                console.log('📥 Response status:', response.status);
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    showResult('tv-result', `✅ ${result.message || 'Episode added successfully!'}`, true);
+                    // * Clear form
+                    document.getElementById('tv-episode').value = '';
+                    document.getElementById('tv-priority').value = '0';
+                    loadStats();
+                    loadQueue();
+                } else {
+                    showResult('tv-result', `❌ Error: ${result.error}`, false);
+                }
+            } catch (error) {
+                console.error('❌ Error:', error);
+                showResult('tv-result', `❌ Error: ${error.message}`, false);
+            }
+        }
+
+        // * Add Full Season
+        async function addFullSeason() {
+            console.log('📺 addFullSeason() called');
+            const title = document.getElementById('tv-title').value.trim();
+            const season = parseInt(document.getElementById('tv-season').value);
+            const tmdb_id = document.getElementById('tv-tmdb').value.trim();
+            const priority = parseInt(document.getElementById('tv-priority').value) || 0;
+
+            if (!title || !season) {
+                showResult('tv-result', 'Please enter show name and season number', false);
+                return;
+            }
+
+            // * Use cached episode count if available, otherwise ask
+            let episodeCount = window.cachedEpisodeCount;
+            
+            if (!episodeCount) {
+                episodeCount = prompt(`How many episodes in Season ${season}?`, '10');
+                if (!episodeCount || episodeCount < 1) {
+                    showResult('tv-result', 'Season addition canceled', false);
+                    return;
+                }
+            }
+
+            showResult('tv-result', `⏳ Adding ${episodeCount} episodes from Season ${season}...`, true);
+
+            try {
+                let added = 0;
+                let skipped = 0;
+                let failed = 0;
+
+                for (let ep = 1; ep <= parseInt(episodeCount); ep++) {
+                    const payload = {
+                        title,
+                        type: 'tv',
+                        season,
+                        episode: ep,
+                        priority
+                    };
+                    if (tmdb_id) payload.tmdb_id = parseInt(tmdb_id);
+
+                    try {
+                        const response = await fetch(`${API_URL}/api/videos`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-API-Key': API_KEY
+                            },
+                            body: JSON.stringify(payload)
+                        });
+
+                        if (response.ok) {
+                            added++;
+                            console.log(`✅ Added S${season.toString().padStart(2, '0')}E${ep.toString().padStart(2, '0')}`);
+                        } else if (response.status === 409) {
+                            skipped++;
+                            console.log(`⏭️ Skipped S${season.toString().padStart(2, '0')}E${ep.toString().padStart(2, '0')} (already exists)`);
+                        } else {
+                            failed++;
+                            const err = await response.json();
+                            console.log(`❌ Failed S${season.toString().padStart(2, '0')}E${ep.toString().padStart(2, '0')}: ${err.error}`);
+                        }
+                    } catch (err) {
+                        failed++;
+                    }
+                }
+
+                let message = `✅ Season ${season} processed: ${added} added`;
+                if (skipped > 0) message += `, ${skipped} skipped (already in queue)`;
+                if (failed > 0) message += `, ${failed} failed`;
+                
+                showResult('tv-result', message, true);
+                loadStats();
+                loadQueue();
+            } catch (error) {
+                console.error('❌ Error:', error);
+                showResult('tv-result', `❌ Error: ${error.message}`, false);
+            }
+        }
+
+        // * Season Pack Functions
+        async function lookupSeasonPackShow() {
+            const title = document.getElementById('pack-title').value.trim();
+            if (!title) return;
+            
+            try {
+                const response = await fetch(`https://api.themoviedb.org/3/search/tv?api_key=87c9faf23ab25ddb9721b7f23f0c2579&query=${encodeURIComponent(title)}`);
+                const data = await response.json();
+                
+                if (data.results && data.results.length > 0) {
+                    const show = data.results[0];
+                    document.getElementById('pack-tmdb').value = show.id;
+                    document.getElementById('pack-title').value = show.name; // * Update title to exact match
+                    console.log(`✅ Found: ${show.name} (TMDB: ${show.id})`);
+                    
+                    // * Auto-fetch season info if season is already entered
+                    getSeasonPackInfo();
+                }
+            } catch (error) {
+                console.error('TMDB lookup error:', error);
+            }
+        }
+
+        async function getSeasonPackInfo() {
+            const tmdbId = document.getElementById('pack-tmdb').value.trim();
+            const season = parseInt(document.getElementById('pack-season').value);
+            
+            if (!tmdbId || !season) return;
+            
+            try {
+                const response = await fetch(`https://api.themoviedb.org/3/tv/${tmdbId}/season/${season}?api_key=87c9faf23ab25ddb9721b7f23f0c2579`);
+                const data = await response.json();
+                
+                if (data && data.episodes) {
+                    const infoDiv = document.getElementById('season-pack-info');
+                    const detailsDiv = document.getElementById('season-pack-details');
+                    
+                    detailsDiv.innerHTML = `
+                        <strong>${data.name}</strong><br>
+                        📺 ${data.episodes.length} episodes<br>
+                        📅 Air Date: ${data.air_date || 'TBA'}
+                    `;
+                    infoDiv.style.display = 'block';
+                } else {
+                    document.getElementById('season-pack-info').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Season info error:', error);
+                document.getElementById('season-pack-info').style.display = 'none';
+            }
+        }
+
+        async function addSeasonPack() {
+            const title = document.getElementById('pack-title').value.trim();
+            const season = parseInt(document.getElementById('pack-season').value);
+            const tmdbId = parseInt(document.getElementById('pack-tmdb').value);
+            
+            if (!tmdbId || !season) {
+                showResult('season-pack-result', '❌ TMDB ID and Season are required!', false);
+                return;
+            }
+            
+            if (!confirm(`Search for ${title ? title : 'show'} Season ${season} pack?\n\nThis will:\n• Search for season pack torrents\n• Download the pack once\n• Create individual entries for all episodes`)) {
+                return;
+            }
+            
+            showResult('season-pack-result', `🔍 Searching for season pack...`, true);
+            
+            try {
+                const response = await fetch(`${API_URL}/api/season-pack`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-API-Key': API_KEY
+                    },
+                    body: JSON.stringify({
+                        title: title || null,
+                        tmdb_id: tmdbId,
+                        season: season
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    let message = `✅ ${result.message}\n\n`;
+                    message += `📦 Torrent: ${result.torrent.title}\n`;
+                    message += `👥 Seeders: ${result.torrent.seeders}\n`;
+                    message += `💾 Size: ${(result.torrent.size / 1024 / 1024 / 1024).toFixed(2)} GB\n\n`;
+                    message += `📺 Created ${result.created} episode entries\n`;
+                    if (result.skipped > 0) {
+                        message += `⏭️ Skipped ${result.skipped} (already exist)`;
+                    }
+                    
+                    showResult('season-pack-result', message, true);
+                    
+                    // * Clear form
+                    document.getElementById('pack-title').value = '';
+                    document.getElementById('pack-season').value = '';
+                    document.getElementById('pack-tmdb').value = '';
+                    document.getElementById('season-pack-info').style.display = 'none';
+                    
+                    loadStats();
+                    loadQueue();
+                } else {
+                    showResult('season-pack-result', `❌ Error: ${result.error}`, false);
+                }
+            } catch (error) {
+                console.error('❌ Season pack error:', error);
+                showResult('season-pack-result', `❌ Error: ${error.message}`, false);
+            }
+        }
+
+        // * Complete Series Functions
+        async function lookupCompleteSeriesShow() {
+            const title = document.getElementById('series-title').value.trim();
+            if (!title) return;
+            
+            try {
+                const response = await fetch(`https://api.themoviedb.org/3/search/tv?api_key=87c9faf23ab25ddb9721b7f23f0c2579&query=${encodeURIComponent(title)}`);
+                const data = await response.json();
+                
+                if (data.results && data.results.length > 0) {
+                    const show = data.results[0];
+                    document.getElementById('series-tmdb').value = show.id;
+                    document.getElementById('series-title').value = show.name;
+                    console.log(`✅ Found: ${show.name} (TMDB: ${show.id})`);
+                    getCompleteSeriesInfo();
+                }
+            } catch (error) {
+                console.error('TMDB lookup error:', error);
+            }
+        }
+        
+        async function getCompleteSeriesInfo() {
+            const tmdbId = document.getElementById('series-tmdb').value.trim();
+            if (!tmdbId) return;
+            
+            try {
+                const response = await fetch(`https://api.themoviedb.org/3/tv/${tmdbId}?api_key=87c9faf23ab25ddb9721b7f23f0c2579`);
+                const data = await response.json();
+                
+                if (data && data.number_of_seasons) {
+                    const infoDiv = document.getElementById('complete-series-info');
+                    const detailsDiv = document.getElementById('complete-series-details');
+                    
+                    detailsDiv.innerHTML = `
+                        <strong>${data.name}</strong><br>
+                        📺 ${data.number_of_seasons} seasons (${data.number_of_episodes} episodes)<br>
+                        📅 First Air Date: ${data.first_air_date || 'TBA'}
+                    `;
+                    infoDiv.style.display = 'block';
+                } else {
+                    document.getElementById('complete-series-info').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Series info error:', error);
+                document.getElementById('complete-series-info').style.display = 'none';
+            }
+        }
+        
+        async function addCompleteSeries() {
+            const title = document.getElementById('series-title').value.trim();
+            const tmdbId = parseInt(document.getElementById('series-tmdb').value);
+            
+            if (!tmdbId) {
+                showResult('complete-series-result', '❌ TMDB ID is required!', false);
+                return;
+            }
+            
+            if (!confirm(`Add complete series: "${title}"?\n\nThis will:\n• Search for individual season packs (S01, S02, etc.) for each season\n• Find the best torrent for each season (1080p ONLY)\n• Create entries for ALL episodes in ALL seasons`)) {
+                return;
+            }
+            
+            showResult('complete-series-result', `🔍 Searching for complete series...`, true);
+            
+            try {
+                const response = await fetch(`${API_URL}/api/complete-series`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-API-Key': API_KEY
+                    },
+                    body: JSON.stringify({
+                        title: title || null,
+                        tmdb_id: tmdbId
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    let message = `✅ ${result.message}\n\n`;
+                    
+                    // * Show individual season torrents
+                    if (result.seasonTorrents && result.seasonTorrents.length > 0) {
+                        message += `📋 Season Pack Summary:\n`;
+                        result.seasonTorrents.forEach(seasonData => {
+                            message += `\nSeason ${seasonData.season}:\n`;
+                            message += `   📦 Torrent: ${seasonData.torrent.title}\n`;
+                            message += `   👥 Seeders: ${seasonData.torrent.seeders}\n`;
+                            message += `   💾 Size: ${(seasonData.torrent.size / 1024 / 1024 / 1024).toFixed(2)} GB\n`;
+                        });
+                        message += `\n`;
+                    } else if (result.torrent) {
+                        // * Fallback for old format
+                        message += `📦 Torrent: ${result.torrent.title}\n`;
+                        message += `👥 Seeders: ${result.torrent.seeders}\n`;
+                        message += `💾 Size: ${(result.torrent.size / 1024 / 1024 / 1024).toFixed(2)} GB\n\n`;
+                    }
+                    
+                    message += `📺 Created ${result.created} episode entries across ${result.totalSeasons} seasons\n`;
+                    if (result.skipped > 0) {
+                        message += `⏭️ Skipped ${result.skipped} (already exist)`;
+                    }
+                    
+                    showResult('complete-series-result', message, true);
+                    
+                    document.getElementById('series-title').value = '';
+                    document.getElementById('series-tmdb').value = '';
+                    document.getElementById('complete-series-info').style.display = 'none';
+                    
+                    loadStats();
+                    loadQueue();
+                } else {
+                    showResult('complete-series-result', `❌ Error: ${result.error}`, false);
+                }
+            } catch (error) {
+                console.error('❌ Complete series error:', error);
+                showResult('complete-series-result', `❌ Error: ${error.message}`, false);
+            }
+        }
+
+        // Bulk add from JSON
+        async function bulkAddFromJSON() {
+            const jsonInput = document.getElementById('bulk-json-input').value.trim();
+            const resultDiv = document.getElementById('bulk-json-result');
+
+            if (!jsonInput) {
+                showResult('bulk-json-result', '⚠️ Please enter JSON data', false);
+                return;
+            }
+
+            try {
+                // * Validate JSON syntax
+                let movies;
+                try {
+                    movies = JSON.parse(jsonInput);
+                } catch (parseError) {
+                    showResult('bulk-json-result', `❌ Invalid JSON syntax: ${parseError.message}`, false);
+                    return;
+                }
+
+                // * Validate array
+                if (!Array.isArray(movies)) {
+                    showResult('bulk-json-result', '❌ JSON must be an array of movies', false);
+                    return;
+                }
+
+                // * Validate array is not empty
+                if (movies.length === 0) {
+                    showResult('bulk-json-result', '⚠️ Array is empty. Add at least one movie.', false);
+                    return;
+                }
+
+                // * Validate each movie object
+                const validationErrors = [];
+                movies.forEach((movie, index) => {
+                    // ! Title is REQUIRED
+                    if (!movie.title || typeof movie.title !== 'string' || movie.title.trim() === '') {
+                        validationErrors.push(`Movie ${index + 1}: Missing or invalid "title" field`);
+                    }
+                    
+                    // ! TMDB ID is optional but must be valid if provided
+                    if (movie.tmdb_id !== undefined && movie.tmdb_id !== null) {
+                        if (typeof movie.tmdb_id !== 'number' || movie.tmdb_id <= 0) {
+                            validationErrors.push(`Movie ${index + 1}: "tmdb_id" must be a positive number (or omit it for auto-search)`);
+                        }
+                    }
+                    
+                    // ! Priority is optional but must be valid if provided
+                    if (movie.priority !== undefined && movie.priority !== null) {
+                        if (typeof movie.priority !== 'number' || movie.priority < 0 || movie.priority > 100) {
+                            validationErrors.push(`Movie ${index + 1}: "priority" must be between 0-100`);
+                        }
+                    }
+                    
+                    // ! Type must be 'movie' if specified
+                    if (movie.type && movie.type !== 'movie') {
+                        validationErrors.push(`Movie ${index + 1}: "type" must be "movie" (TV shows not supported in bulk add yet)`);
+                    }
+                });
+
+                if (validationErrors.length > 0) {
+                    showResult('bulk-json-result', 
+                        `❌ Validation errors:\n${validationErrors.join('\n')}`, false);
+                    return;
+                }
+
+                // * Show loading state
+                showResult('bulk-json-result', 
+                    `🔄 Processing ${movies.length} movies... This may take a while.`, true);
+
+                // * Send request
+                const response = await fetch(`${API_URL}/api/queue/bulk`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-API-Key': API_KEY
+                    },
+                    body: JSON.stringify({ movies })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    // * Show detailed results with statistics
+                    const successCount = result.added || 0;
+                    const failCount = result.failed || 0;
+                    const stats = result.stats || {};
+                    
+                    let message = `📊 BULK ADD COMPLETE\n`;
+                    message += `${'━'.repeat(50)}\n\n`;
+                    message += `✅ Successfully added: ${successCount}/${result.total} (${((successCount/result.total)*100).toFixed(1)}%)\n`;
+                    message += `❌ Failed: ${failCount}/${result.total} (${((failCount/result.total)*100).toFixed(1)}%)\n`;
+                    
+                    if (stats.duration) {
+                        message += `\n⏱️  Processing time: ${stats.duration}s`;
+                        message += `\n⚡ Average: ${stats.avgTimePerMovie}s per movie\n`;
+                    }
+                    
+                    if (failCount > 0 && stats) {
+                        message += `\n📈 Failure Breakdown:\n`;
+                        if (stats.duplicates > 0) message += `   🔄 Already in queue/completed: ${stats.duplicates}\n`;
+                        if (stats.tmdbNotFound > 0) message += `   🎬 TMDB not found: ${stats.tmdbNotFound}\n`;
+                        if (stats.noTorrents > 0) message += `   🔍 No torrents available: ${stats.noTorrents}\n`;
+                        if (stats.errors > 0) message += `   ⚠️  Other errors: ${stats.errors}\n`;
+                        
+                        // * Show sample failed movies (max 10)
+                        const failed = result.results.filter(r => !r.success);
+                        if (failed.length > 0 && failed.length <= 10) {
+                            message += '\n❌ Failed movies:';
+                            failed.forEach(f => {
+                                message += `\n  • ${f.title}: ${f.reason}`;
+                            });
+                        } else if (failed.length > 10) {
+                            message += `\n❌ Failed movies (showing first 10 of ${failed.length}):`;
+                            failed.slice(0, 10).forEach(f => {
+                                message += `\n  • ${f.title}: ${f.reason}`;
+                            });
+                            message += `\n  ... and ${failed.length - 10} more`;
+                        }
+                    }
+                    
+                    showResult('bulk-json-result', message, successCount > 0);
+                    
+                    if (successCount > 0) {
+                        document.getElementById('bulk-json-input').value = '';
+                        loadStats();
+                        loadQueue();
+                    }
+                } else {
+                    showResult('bulk-json-result', `❌ Server error: ${result.error}`, false);
+                }
+            } catch (error) {
+                console.error('Bulk add error:', error);
+                showResult('bulk-json-result', 
+                    `❌ Error: ${error.message}\n\nCheck browser console for details.`, false);
+            }
+        }
+
+        // * Bulk add season packs from JSON
+        async function bulkAddSeasonPacks() {
+            const jsonInput = document.getElementById('bulk-seasons-input').value.trim();
+            const resultDiv = document.getElementById('bulk-seasons-result');
+
+            if (!jsonInput) {
+                showResult('bulk-seasons-result', '⚠️ Please enter JSON data', false);
+                return;
+            }
+
+            let seasons = [];
+            try {
+                // * Validate JSON syntax
+                try {
+                    seasons = JSON.parse(jsonInput);
+                } catch (parseError) {
+                    showResult('bulk-seasons-result', `❌ Invalid JSON syntax: ${parseError.message}`, false);
+                    return;
+                }
+
+                // * Validate array
+                if (!Array.isArray(seasons)) {
+                    showResult('bulk-seasons-result', '❌ JSON must be an array of seasons', false);
+                    return;
+                }
+
+                if (seasons.length === 0) {
+                    showResult('bulk-seasons-result', '⚠️ Array is empty. Add at least one season.', false);
+                    return;
+                }
+
+                // * Validate each season entry
+                const validationErrors = [];
+                seasons.forEach((season, index) => {
+                    if (!season.title || typeof season.title !== 'string' || season.title.trim() === '') {
+                        validationErrors.push(`Season ${index + 1}: "title" is required and must be a non-empty string`);
+                    }
+                    
+                    if (season.tmdb_id && typeof season.tmdb_id !== 'number') {
+                        validationErrors.push(`Season ${index + 1}: "tmdb_id" must be a number if provided`);
+                    }
+                    
+                    if (!season.season || typeof season.season !== 'number' || season.season < 1) {
+                        validationErrors.push(`Season ${index + 1}: "season" is required and must be a number >= 1`);
+                    }
+                    
+                    if (season.priority !== undefined && (typeof season.priority !== 'number' || season.priority < 0 || season.priority > 100)) {
+                        validationErrors.push(`Season ${index + 1}: "priority" must be a number between 0-100`);
+                    }
+                });
+
+                if (validationErrors.length > 0) {
+                    showResult('bulk-seasons-result', 
+                        `❌ Validation errors:\n\n${validationErrors.join('\n')}`, 
+                        false);
+                    return;
+                }
+
+                showResult('bulk-seasons-result', 
+                    `🔄 Processing ${seasons.length} season${seasons.length > 1 ? 's' : ''}...\nThis may take a while...`,
+                    true);
+
+                // * Send to API
+                const response = await fetch(`${API_URL}/api/bulk-add-seasons`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-API-Key': API_KEY
+                    },
+                    body: JSON.stringify({ seasons })
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    // Display detailed results
+                    let message = `📊 BULK SEASON PACK ADD COMPLETE\n\n`;
+                    message += `✅ Successfully added: ${result.added || 0}\n`;
+                    message += `⚠️  Skipped (duplicates): ${result.duplicates || 0}\n`;
+                    message += `❌ Failed: ${result.failed || 0}\n`;
+                    message += `📦 Total episodes queued: ${result.total_episodes || 0}\n\n`;
+                    
+                    if (result.details && result.details.length > 0) {
+                        message += `\n📝 Details:\n`;
+                        result.details.forEach(detail => {
+                            const emoji = detail.success ? '✅' : (detail.skipped ? '⚠️' : '❌');
+                            message += `${emoji} ${detail.title} S${detail.season}`;
+                            if (detail.episode_count) {
+                                message += ` (${detail.episode_count} episodes)`;
+                            }
+                            if (detail.message) {
+                                message += ` - ${detail.message}`;
+                            }
+                            message += '\n';
+                        });
+                    }
+
+                    const successCount = result.added || 0;
+                    showResult('bulk-seasons-result', message, successCount > 0);
+
+                    if (successCount > 0) {
+                        // Clear input on success
+                        document.getElementById('bulk-seasons-input').value = '';
+                        // Refresh stats
+                        loadStats();
+                        loadQueue();
+                    }
+                } else {
+                    showResult('bulk-seasons-result', `❌ Server error: ${result.error || 'Unknown error'}`, false);
+                }
+            } catch (error) {
+                console.error('Bulk season pack add error:', error);
+                showResult('bulk-seasons-result', 
+                    `❌ Error: ${error.message}\n\nPlease check your JSON format and try again.`, 
+                    false);
+            }
+        }
+
+        // Bulk add from CSV
+        async function bulkAddFromCSV() {
+            const csvInput = document.getElementById('bulk-csv-input').value.trim();
+
+            if (!csvInput) {
+                showResult('bulk-csv-result', 'Please enter CSV data', false);
+                return;
+            }
+
+            try {
+                const lines = csvInput.split('\n').filter(line => line.trim());
+                const movies = lines.map(line => {
+                    const parts = line.split(',').map(p => p.trim());
+                    const movie = { title: parts[0], type: 'movie' };
+                    if (parts[1]) movie.tmdb_id = parseInt(parts[1]);
+                    if (parts[2]) movie.priority = parseInt(parts[2]);
+                    return movie;
+                });
+
+                const response = await fetch(`${API_URL}/api/queue/bulk`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-API-Key': API_KEY
+                    },
+                    body: JSON.stringify({ movies })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    showResult('bulk-csv-result', 
+                        `✅ Added ${result.added} of ${result.total} movies to queue!`, true);
+                    document.getElementById('bulk-csv-input').value = '';
+                    loadStats();
+                    loadQueue();
+                } else {
+                    showResult('bulk-csv-result', `❌ Error: ${result.error}`, false);
+                }
+            } catch (error) {
+                showResult('bulk-csv-result', `❌ Error: ${error.message}`, false);
+            }
+        }
+
+        // Show result message
+        function showResult(elementId, message, success) {
+            const element = document.getElementById(elementId);
+            if (!element) {
+                console.error('❌ Result element not found:', elementId);
+                return;
+            }
+            element.className = `results ${success ? 'success' : 'error'}`;
+            element.textContent = message;
+            element.style.display = 'block';
+
+            // Don't auto-hide if it's a loading message
+            if (!message.includes('⏳')) {
+                setTimeout(() => {
+                    element.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        // Auto Movie Discovery Functions
+        async function loadDiscoveryConfig() {
+            try {
+                const response = await fetch(`${API_URL}/api/auto-discovery/config`, {
+                    headers: { 'X-API-Key': API_KEY }
+                });
+
+                if (response.ok) {
+                    const config = await response.json();
+
+                    // Update toggle
+                    document.getElementById('auto-discovery-toggle').checked = config.enabled || false;
+
+                    // Show status
+                    const statusDiv = document.getElementById('discovery-status');
+                    const infoDiv = document.getElementById('discovery-info');
+
+                    let statusHtml = `<strong>Configuration:</strong><br>`;
+                    statusHtml += `• Movies per run: ${config.movies_per_run || 10}<br>`;
+                    statusHtml += `• Min vote average: ${config.min_vote_average || 7.0}/10<br>`;
+                    statusHtml += `• Min vote count: ${config.min_vote_count || 1000}<br>`;
+                    statusHtml += `• Priority: ${config.priority || 5}<br>`;
+                    statusHtml += `• Total added (all time): ${config.total_added || 0}<br>`;
+
+                    if (config.last_run) {
+                        const lastRun = new Date(config.last_run).toLocaleString();
+                        statusHtml += `• Last run: ${lastRun}`;
+                    } else {
+                        statusHtml += `• Last run: Never`;
+                    }
+
+                    infoDiv.innerHTML = statusHtml;
+                    statusDiv.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error loading discovery config:', error);
+            }
+        }
+
+        async function toggleAutoDiscovery() {
+            const enabled = document.getElementById('auto-discovery-toggle').checked;
+
+            try {
+                const response = await fetch(`${API_URL}/api/auto-discovery/toggle`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-API-Key': API_KEY
+                    },
+                    body: JSON.stringify({ enabled })
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    showResult('discovery-result',
+                        `✅ Auto-discovery ${enabled ? 'enabled' : 'disabled'}!`, true);
+                    loadDiscoveryConfig();
+                } else {
+                    const error = await response.json();
+                    showResult('discovery-result', `❌ Error: ${error.error}`, false);
+                    // Revert toggle
+                    document.getElementById('auto-discovery-toggle').checked = !enabled;
+                }
+            } catch (error) {
+                showResult('discovery-result', `❌ Error: ${error.message}`, false);
+                document.getElementById('auto-discovery-toggle').checked = !enabled;
+            }
+        }
+
+        async function runDiscoveryNow() {
+            showResult('discovery-result', '🔍 Running movie discovery... This may take a minute.', true);
+
+            try {
+                const response = await fetch(`${API_URL}/api/auto-discovery/run`, {
+                    method: 'POST',
+                    headers: {
+                        'X-API-Key': API_KEY
+                    }
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+
+                    let message = `📊 Discovery Complete!\n\n`;
+                    message += `✅ Added: ${result.added || 0}\n`;
+                    message += `❌ Failed: ${result.failed || 0}\n`;
+
+                    if (result.movies && result.movies.length > 0) {
+                        message += `\n📋 Movies added:\n`;
+                        result.movies.forEach(movie => {
+                            message += `  • ${movie.title} (${movie.year || 'N/A'})\n`;
+                        });
+                    }
+
+                    showResult('discovery-result', message, result.added > 0);
+                    loadDiscoveryConfig();
+                    loadStats();
+                    loadQueue();
+                } else {
+                    const error = await response.json();
+                    showResult('discovery-result', `❌ Error: ${error.error || error.message}`, false);
+                }
+            } catch (error) {
+                showResult('discovery-result', `❌ Error: ${error.message}`, false);
+            }
+        }
+
+        // Initialize
+        console.log('🚀 Initializing Queue Manager...');
+        console.log('📡 API URL:', API_URL);
+        console.log('🔑 API Key configured:', !!API_KEY);
+
+        // Initialize on page load
+        loadStats();
+        loadQueue();
+        loadDiscoveryConfig();  // Load auto-discovery config
+
+        // Auto-refresh: Stats & active downloads every 0.3 seconds (real-time), queue every 5 seconds
+        setInterval(loadStats, 300);  // 300ms = ~3 updates per second
+        setInterval(loadQueue, 5000);  // Update queue every 5 seconds
+
+        console.log('✅ Queue Manager initialized');
+    </script>
+</body>
+</html>
+

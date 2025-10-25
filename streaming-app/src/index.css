@@ -1,0 +1,891 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Critical CSS - loaded inline via index.html */
+
+/* Hide scrollbar for carousels */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Skeleton loader shimmer animation */
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.05),
+    transparent
+  );
+  animation: shimmer 2s infinite;
+}
+
+/* Subtle pulse animation for premium badges */
+@keyframes pulse-subtle {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.animate-pulse-subtle {
+  animation: pulse-subtle 3s ease-in-out infinite;
+}
+
+/* Font is now loaded via index.html with media="print" trick for non-blocking */
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: white;
+  overflow-x: hidden; /* Prevent horizontal scroll */
+  width: 100%;
+  max-width: 100vw;
+}
+
+html {
+  padding: 0;
+  margin: 0;
+  overflow-x: hidden; /* Prevent horizontal scroll on html element */
+  width: 100%;
+  max-width: 100vw;
+  overflow-y: auto; /* Only allow vertical scrolling when needed */
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}
+
+/* Mobile optimizations */
+@media (max-width: 768px) {
+  body {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+  }
+  
+  /* Prevent horizontal scroll on all containers */
+  * {
+    max-width: 100vw;
+    box-sizing: border-box;
+  }
+  
+  /* Fix container widths */
+  .container {
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+  }
+  
+  /* Improve touch responsiveness */
+  button, a, input, textarea {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+  }
+  
+  /* Larger touch targets for mobile */
+  button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  /* Better button feedback on mobile */
+  button:active {
+    transform: scale(0.95);
+    transition: transform 0.1s ease;
+  }
+  
+  /* Improve mobile player controls */
+  .mobile-player-controls button {
+    min-height: 56px;
+    min-width: 56px;
+    padding: 12px;
+  }
+  
+  /* Better source selection on mobile */
+  .source-scroll-container button {
+    min-height: 48px;
+    min-width: 120px;
+    padding: 12px 16px;
+  }
+  
+  /* Mobile fullscreen improvements */
+  .mobile-player-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  
+  /* Optimize images for mobile */
+  img {
+    max-width: 100%;
+    height: auto;
+    image-rendering: -webkit-optimize-contrast;
+  }
+  
+/* Mobile carousel scrolling improvements */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Basic mobile carousel scrolling */
+@media (max-width: 768px) {
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    scroll-behavior: smooth;
+    /* Enhanced touch handling for mobile */
+    touch-action: pan-x;
+  }
+
+  .scrollbar-hide {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+}
+
+/* MOBILE DEVICE GLOBAL OPTIMIZATIONS */
+body.mobile-device {
+  overflow-x: hidden !important;
+  -webkit-text-size-adjust: 100% !important;
+  -webkit-touch-callout: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
+body.mobile-device * {
+  -webkit-tap-highlight-color: transparent !important;
+  -webkit-touch-callout: none !important;
+}
+
+/* AGGRESSIVE MOBILE PLAYER DEBUG - FORCE VISIBILITY */
+@media (max-width: 768px) {
+  .mobile-player-wrapper {
+    margin: 0 16px !important;
+    border: 3px solid #00ff00 !important; /* GREEN border for wrapper */
+    padding: 10px !important;
+    background: rgba(255, 0, 0, 0.2) !important; /* RED background for wrapper */
+  }
+  
+  .mobile-player-container {
+    width: 100% !important;
+    height: 300px !important; /* INCREASED for debugging */
+    max-height: 300px !important;
+    min-height: 250px !important;
+    background: #ff00ff !important; /* MAGENTA for debugging */
+    border-radius: 12px !important;
+    overflow: visible !important; /* Changed from hidden */
+    border: 4px solid #ff0000 !important; /* RED border for debugging */
+    box-shadow: 0 8px 32px rgba(255, 0, 0, 0.8) !important; /* RED shadow */
+    margin: 0 !important;
+    position: relative !important;
+    display: block !important;
+    z-index: 999 !important; /* Force to top */
+  }
+  
+  .mobile-player-container iframe {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 250px !important;
+    max-height: 300px !important;
+    border-radius: 12px !important;
+    border: 3px solid #0000ff !important; /* BLUE border for iframe */
+    object-fit: cover !important;
+    display: block !important;
+    background: #ffff00 !important; /* YELLOW background for iframe */
+    opacity: 1 !important;
+    visibility: visible !important;
+    z-index: 100 !important;
+  }
+  
+  /* Mobile player container styling */
+  .player-container {
+    width: 100% !important;
+    height: 200px !important; /* Increased for better visibility */
+    max-height: 200px !important;
+    min-height: 180px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 12px !important;
+    background: #000 !important;
+    overflow: hidden !important;
+    position: relative !important;
+    display: block !important;
+  }
+  
+  /* Perfect iframe sizing - NO absolute positioning */
+  .player-container iframe {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 180px !important;
+    max-height: 200px !important;
+    border-radius: 12px !important;
+    border: none !important;
+    object-fit: cover !important;
+    display: block !important;
+    position: static !important; /* Remove absolute positioning */
+  }
+  
+  /* Ensure mobile content doesn't overflow */
+  .mobile-player-container * {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  
+  /* Mobile page container adjustments */
+  @supports (-webkit-touch-callout: none) {
+    /* iOS Safari specific fixes */
+    .mobile-player-container {
+      -webkit-transform: translateZ(0) !important;
+      transform: translateZ(0) !important;
+      -webkit-backface-visibility: hidden !important;
+      backface-visibility: hidden !important;
+    }
+    
+    .mobile-player-container iframe {
+      -webkit-transform: translateZ(0) !important;
+      transform: translateZ(0) !important;
+      -webkit-backface-visibility: hidden !important;
+      backface-visibility: hidden !important;
+    }
+  }
+  
+  /* Mobile viewport fixes */
+  .mobile-player-container {
+    /* Prevent content from going off-screen */
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+  }
+  
+  /* Mobile page layout fixes */
+  body.mobile-device .container,
+  body.mobile-device .max-w-7xl,
+  body.mobile-device .max-w-6xl {
+    max-width: 100vw !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    box-sizing: border-box !important;
+  }
+  
+  /* Ensure mobile player doesn't cause horizontal scroll */
+  body.mobile-device {
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+  }
+}
+  
+  /* Reduce motion for better performance */
+  * {
+    animation-duration: 0.3s !important;
+    animation-delay: 0s !important;
+  }
+  
+  /* Brighten background images on mobile */
+  .movie-collection-bg {
+    filter: brightness(0.75) contrast(1.25) hue-rotate(220deg) saturate(0.95) !important;
+  }
+  
+  /* Reduce overlay darkness on mobile */
+  .movie-poster-overlay {
+    opacity: 0.8 !important;
+  }
+  
+  /* Fix carousel overflow */
+  .scrollbar-hide {
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+  }
+  
+  /* Ensure no element exceeds viewport, except player containers */
+  div:not(.player-container), section, article, main, header, footer {
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+  }
+  
+  /* Fix hero section negative margins on mobile */
+  .hero-section {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+  
+  /* Fix any wide elements that might cause horizontal scroll */
+  .w-full, .w-screen {
+    max-width: 100vw !important;
+  }
+  
+  /* Allow player container to be wider */
+  .player-container {
+    max-width: none !important;
+    overflow-x: visible !important;
+  }
+  
+  /* Ensure fullscreen button is always visible */
+  .player-container button[onclick*="handleFullscreen"] {
+    position: absolute !important;
+    z-index: 20 !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+  }
+}
+
+/* Chrome mobile specific optimizations */
+.chrome-mobile {
+  /* Improve scrolling performance */
+  -webkit-overflow-scrolling: touch;
+  
+  /* Optimize rendering */
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  will-change: transform;
+  
+  /* Reduce memory usage */
+  * {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  
+  /* Brighten background images for better visibility */
+  .movie-collection-bg {
+    filter: brightness(0.8) contrast(1.3) hue-rotate(220deg) saturate(1.0) !important;
+  }
+  
+  /* Reduce overlay darkness */
+  .movie-poster-overlay {
+    opacity: 0.7 !important;
+  }
+}
+
+/* Mobile touch optimizations */
+* {
+  touch-action: manipulation; /* Remove 300ms tap delay */
+}
+
+button, a, [role="button"] {
+  -webkit-tap-highlight-color: transparent; /* Remove tap flash */
+  cursor: pointer;
+}
+
+html {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain; /* Prevent bounce scrolling past footer */
+  overscroll-behavior-x: none; /* No horizontal overscroll */
+  overflow-x: hidden;
+  /* ! Critical: fit to content height */
+  height: 100%;
+}
+
+body {
+  overscroll-behavior-y: contain; /* Prevent bounce scrolling past footer */
+  overscroll-behavior-x: none; /* No horizontal overscroll */
+}
+
+/* * Ensure root element takes full height and prevents scrolling past footer */
+#root {
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  min-height: 100vh;
+  /* ! Force content to define height, not viewport */
+  height: fit-content;
+}
+
+/* ! Prevent any extra space after footer */
+footer {
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+footer > :last-child {
+  padding-bottom: 2rem !important;
+}
+
+/* Prevent over-scrolling on mobile */
+@media (max-width: 768px) {
+  html, body {
+    overscroll-behavior-y: contain; /* Prevent bounce scrolling */
+    overscroll-behavior-x: none;
+    position: relative;
+    overflow-x: hidden;
+  }
+  
+  body {
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+  }
+  
+  /* * Prevent bounce scrolling past footer */
+  #root {
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* Desktop overscroll prevention */
+@media (min-width: 769px) {
+  html, body {
+    overscroll-behavior-y: contain; /* Prevent scrolling past footer on desktop */
+    overscroll-behavior-x: none;
+  }
+  
+  #root {
+    min-height: 100vh;
+  }
+}
+
+/* Loading optimizations */
+.loading-skeleton {
+  background: linear-gradient(90deg, #374151 25%, #4b5563 50%, #374151 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Error state styling */
+.error-state {
+  animation: errorShake 0.5s ease-in-out;
+}
+
+@keyframes errorShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* Share Modal Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.animate-slideUp {
+  animation: slideUp 0.4s ease-out;
+}
+
+/* Premium HD Badge Animations */
+@keyframes pulse-subtle {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.animate-pulse-subtle {
+  animation: pulse-subtle 3s ease-in-out infinite;
+}
+
+/* Embedded player optimization - Fix aspect ratio and black space */
+.embedded-player {
+  width: 100% !important;
+  height: 100% !important;
+  border: none !important;
+  display: block !important;
+  position: relative !important;
+}
+
+/* Ensure embedded players scale properly */
+.embedded-player iframe,
+.embedded-player video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  border: none !important;
+}
+
+/* Fix for VidZee and other embedded players */
+.player-container iframe {
+  width: 100% !important;
+  height: 100% !important;
+  border: none !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  /* Ensure embedded controls have space */
+  margin-bottom: 4px !important;
+  box-sizing: border-box !important;
+}
+
+/* Force proper aspect ratio for all embedded players */
+.player-container {
+  position: relative !important;
+  width: 100% !important;
+  aspect-ratio: 16/9 !important;
+  overflow: hidden !important;
+}
+
+/* Ensure no black bars within embedded players */
+.player-container iframe {
+  object-fit: fill !important;
+  background: transparent !important;
+}
+
+/* Embedded player controls optimization */
+.player-container iframe {
+  /* Ensure controls are not cut off */
+  padding-bottom: 8px !important;
+  margin-bottom: 8px !important;
+}
+
+/* Specific fixes for different embedded players */
+.player-container iframe[src*="vidzee"],
+.player-container iframe[src*="vidlink"],
+.player-container iframe[src*="111movies"],
+.player-container iframe[src*="mapple"] {
+  /* Give extra space for embedded player controls */
+  height: calc(100% - 8px) !important;
+  margin-bottom: 8px !important;
+}
+
+/* Popup blocking for 111Movies and other ad-heavy sources */
+iframe[data-block-popups="true"] {
+  /* Block popup behaviors */
+  pointer-events: auto !important;
+  overflow: hidden !important;
+}
+
+/* Additional popup and ad blocking styles */
+iframe[data-disable-ads="true"] {
+  /* Block ads and popups */
+  filter: none !important;
+  /* Prevent certain popup triggers */
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+}
+
+/* Mobile fullscreen button optimization */
+@media (max-width: 768px) {
+  button[title="Fullscreen"] {
+    /* Prevent double-tap zoom on mobile */
+    touch-action: manipulation !important;
+    -webkit-touch-callout: none !important;
+    -webkit-user-select: none !important;
+    -khtml-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+    
+    /* Larger touch target for mobile */
+    min-width: 52px !important;
+    min-height: 52px !important;
+    
+    /* Prevent iOS button styling */
+    -webkit-appearance: none !important;
+    appearance: none !important;
+  }
+}
+
+/* Safe ad blocking - minimal interference */
+iframe[src*="vidlink"], iframe[src*="mapple"] {
+  /* Safe iframe optimization */
+  border: none;
+}
+
+/* Enhanced ad blocking for 111Movies - targeting common ad patterns */
+iframe[src*="111movies"] {
+  border: none;
+  outline: none;
+}
+
+/* Block common ad iframes */
+iframe[src*="doubleclick.net"],
+iframe[src*="googleads.com"],
+iframe[src*="googlesyndication.com"],
+iframe[src*="googletagmanager.com"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  position: absolute !important;
+  left: -9999px !important;
+  top: -9999px !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Block elements with ad-related classes */
+.ad,
+.ads,
+.advertisement,
+.popup,
+.overlay,
+[class*="ad-"],
+[id*="ad-"],
+[class*="popup"],
+[id*="popup"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Block elements with suspicious onclick handlers */
+[onclick*="window.open"],
+[onclick*="doubleclick"],
+[onclick*="googleads"] {
+  pointer-events: none !important;
+  display: none !important;
+}
+
+/* Block high z-index elements that might be ad overlays */
+div[style*="z-index: 999999"],
+div[style*="z-index: 9999999"],
+div[style*="z-index: 9999"][style*="position: fixed"] {
+  pointer-events: none !important;
+  opacity: 0 !important;
+  display: none !important;
+}
+
+/* PWA Optimizations */
+@media (display-mode: standalone) {
+  body {
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  /* Hide scrollbars in standalone mode */
+  ::-webkit-scrollbar {
+    display: none;
+  }
+  
+  /* Optimize for fullscreen */
+  .min-h-screen {
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+  }
+}
+
+/* PWA Install Prompt Styles */
+.pwa-install-prompt {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Basic smooth scrolling */
+* {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Ensure carousel scrolling is responsive */
+.overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  /* Ensure proper touch handling */
+  touch-action: pan-x;
+}
+
+/* Basic carousel styling */
+.carousel-container {
+  /* No special optimizations needed */
+}
+
+
+/* Targeted Mobile ad blocking for 111Movies on Chrome mobile */
+@media (max-width: 768px) {
+  /* Only block obvious ad overlays with suspicious patterns */
+  div[style*="position: fixed"][style*="z-index: 999999"],
+  div[style*="position: fixed"][style*="z-index: 99999"],
+  div[style*="z-index: 2147483647"],
+  div[onclick*="window.open"][style*="position: fixed"],
+  div[onclick*="location.href"][style*="position: fixed"] {
+    pointer-events: none !important;
+    opacity: 0 !important;
+    display: none !important;
+  }
+
+  /* Block common mobile ad banner sizes */
+  div[style*="width: 320px"][style*="height: 50px"][style*="position: fixed"],
+  div[style*="width: 320px"][style*="height: 100px"][style*="position: fixed"],
+  div[style*="width: 100%"][style*="height: 50px"][style*="position: fixed"],
+  div[style*="width: 100%"][style*="height: 90px"][style*="position: fixed"] {
+    pointer-events: none !important;
+    opacity: 0 !important;
+    display: none !important;
+  }
+
+  /* Block mobile ad banners - more comprehensive sizes */
+  div[style*="width: 100%"][style*="height: 50px"],
+  div[style*="width: 100%"][style*="height: 60px"],
+  div[style*="width: 100%"][style*="height: 80px"],
+  div[style*="width: 100%"][style*="height: 90px"],
+  div[style*="width: 100%"][style*="height: 100px"],
+  div[style*="width: 320px"][style*="height: 50px"],
+  div[style*="width: 320px"][style*="height: 60px"],
+  div[style*="width: 375px"][style*="height: 50px"],
+  div[style*="width: 375px"][style*="height: 60px"],
+  div[style*="width: 414px"][style*="height: 50px"],
+  div[style*="width: 414px"][style*="height: 60px"] {
+    pointer-events: none !important;
+    opacity: 0 !important;
+    display: none !important;
+  }
+
+  /* Block mobile popup patterns */
+  div[style*="position: fixed"][style*="z-index"][style*="999"],
+  div[style*="position: absolute"][style*="z-index"][style*="999"],
+  div[style*="position: fixed"][style*="z-index"][style*="9999"],
+  div[style*="position: fixed"][style*="z-index"][style*="99999"],
+  div[style*="position: fixed"][style*="z-index"][style*="999999"] {
+    pointer-events: none !important;
+    opacity: 0 !important;
+    display: none !important;
+  }
+
+  /* Block mobile ad iframes - more comprehensive domains */
+  iframe[src*="doubleclick"],
+  iframe[src*="googleads"],
+  iframe[src*="googlesyndication"],
+  iframe[src*="popunder"],
+  iframe[src*="redirect"],
+  iframe[src*="ads"],
+  iframe[src*="ad."],
+  iframe[src*="popup"],
+  iframe[src*="banner"] {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    position: absolute !important;
+    left: -9999px !important;
+    top: -9999px !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  /* Block mobile ad elements with touch-friendly sizes */
+  div[style*="min-height: 44px"][style*="position: fixed"],
+  div[style*="min-height: 50px"][style*="position: fixed"],
+  div[style*="min-height: 60px"][style*="position: fixed"],
+  div[style*="min-height: 70px"][style*="position: fixed"],
+  div[style*="min-height: 80px"][style*="position: fixed"] {
+    pointer-events: none !important;
+    opacity: 0 !important;
+    display: none !important;
+  }
+
+  /* Block mobile ad elements with common mobile ad dimensions - more comprehensive */
+  div[style*="width: 320px"][style*="height: 50px"],
+  div[style*="width: 320px"][style*="height: 60px"],
+  div[style*="width: 375px"][style*="height: 50px"],
+  div[style*="width: 375px"][style*="height: 60px"],
+  div[style*="width: 414px"][style*="height: 50px"],
+  div[style*="width: 414px"][style*="height: 60px"],
+  div[style*="width: 100%"][style*="height: 250px"],
+  div[style*="width: 100%"][style*="height: 300px"] {
+    pointer-events: none !important;
+    opacity: 0 !important;
+    display: none !important;
+  }
+
+  /* Block elements with suspicious onclick handlers */
+  div[onclick*="window.open"],
+  div[onclick*="location"],
+  div[onclick*="alert"],
+  a[onclick*="window.open"],
+  a[onclick*="location"] {
+    pointer-events: none !important;
+    opacity: 0 !important;
+    display: none !important;
+  }
+
+  /* Block elements with ad-like positioning */
+  div[style*="position: fixed"][style*="width: 100%"],
+  div[style*="position: absolute"][style*="width: 100%"] {
+    pointer-events: none !important;
+    opacity: 0 !important;
+    display: none !important;
+  }
+}
+
+/* Ensure fullscreen button is visible */
+.player-container iframe::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: transparent;
+  pointer-events: none;
+}
+
+/* Ensure fullscreen button is visible */
+.player-container iframe::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: transparent;
+  pointer-events: none;
+}
+

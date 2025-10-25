@@ -1,0 +1,24 @@
+/* Firefox-specific z-index fixes */
+@-moz-document url-prefix() {
+  /* Fix Firefox z-index stacking context issues */
+  header {
+    position: relative !important;
+    z-index: 9999 !important;
+    background: rgba(15, 23, 42, 0.95) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    isolation: isolate !important;
+  }
+  
+  /* Ensure hero section content doesn't bleed through */
+  .hero-section {
+    position: relative !important;
+    z-index: 1 !important;
+    isolation: isolate !important;
+  }
+  
+  /* Fix Firefox backdrop-filter support */
+  header {
+    background: rgba(15, 23, 42, 0.98) !important;
+  }
+}

@@ -1,0 +1,142 @@
+[
+  {
+    "title": "Alice in Borderland",
+    "tmdb_id": 110316,
+    "season": 4,
+    "priority": 5,
+    "_comment": "Current max season: S03 - Adjust as needed"
+  },
+  {
+    "title": "Anne with an E",
+    "tmdb_id": 70785,
+    "season": 4,
+    "priority": 5,
+    "_comment": "Current max season: S03 - Adjust as needed"
+  },
+  {
+    "title": "Breaking Bad",
+    "tmdb_id": 1396,
+    "season": 2,
+    "priority": 5,
+    "_comment": "Current max season: S01 - Adjust as needed"
+  },
+  {
+    "title": "Chernobyl",
+    "tmdb_id": 87108,
+    "season": 2,
+    "priority": 5,
+    "_comment": "Current max season: S01 - Adjust as needed"
+  },
+  {
+    "title": "Gen V",
+    "tmdb_id": 205715,
+    "season": 3,
+    "priority": 5,
+    "_comment": "Current max season: S02 - Adjust as needed"
+  },
+  {
+    "title": "Miraculous: Tales of Ladybug & Cat Noir",
+    "tmdb_id": 65334,
+    "season": 7,
+    "priority": 5,
+    "_comment": "Current max season: S06 - Adjust as needed"
+  },
+  {
+    "title": "Only Murders in the Building",
+    "tmdb_id": 107113,
+    "season": 6,
+    "priority": 5,
+    "_comment": "Current max season: S05 - Adjust as needed"
+  },
+  {
+    "title": "Ozark",
+    "tmdb_id": 69740,
+    "season": 5,
+    "priority": 5,
+    "_comment": "Current max season: S04 - Adjust as needed"
+  },
+  {
+    "title": "Peacemaker",
+    "tmdb_id": 110492,
+    "season": 3,
+    "priority": 5,
+    "_comment": "Current max season: S02 - Adjust as needed"
+  },
+  {
+    "title": "Rick & Morty",
+    "tmdb_id": 60625,
+    "season": 6,
+    "priority": 5,
+    "_comment": "Current max season: S05 - Adjust as needed"
+  },
+  {
+    "title": "Shameless",
+    "tmdb_id": 34307,
+    "season": 2,
+    "priority": 5,
+    "_comment": "Current max season: S01 - Adjust as needed"
+  },
+  {
+    "title": "Slow Horses",
+    "tmdb_id": 95480,
+    "season": 6,
+    "priority": 5,
+    "_comment": "Current max season: S05 - Adjust as needed"
+  },
+  {
+    "title": "Stranger Things",
+    "tmdb_id": 66732,
+    "season": 3,
+    "priority": 5,
+    "_comment": "Current max season: S02 - Adjust as needed"
+  },
+  {
+    "title": "The Apothecary Diaries",
+    "tmdb_id": 220542,
+    "season": 2,
+    "priority": 5,
+    "_comment": "Current max season: S01 - Adjust as needed"
+  },
+  {
+    "title": "The Chosen",
+    "tmdb_id": 85077,
+    "season": 6,
+    "priority": 5,
+    "_comment": "Current max season: S05 - Adjust as needed"
+  },
+  {
+    "title": "The Owl House",
+    "tmdb_id": 92685,
+    "season": 4,
+    "priority": 5,
+    "_comment": "Current max season: S03 - Adjust as needed"
+  },
+  {
+    "title": "Tulsa King",
+    "tmdb_id": 153312,
+    "season": 4,
+    "priority": 5,
+    "_comment": "Current max season: S03 - Adjust as needed"
+  },
+  {
+    "title": "Wednesday",
+    "tmdb_id": 119051,
+    "season": 2,
+    "priority": 5,
+    "_comment": "Current max season: S01 - Adjust as needed"
+  },
+  {
+    "title": "stranger things",
+    "tmdb_id": 66732,
+    "season": 4,
+    "priority": 5,
+    "_comment": "Current max season: S03 - Adjust as needed"
+  },
+  {
+    "title": "wednesday",
+    "tmdb_id": 119051,
+    "season": 3,
+    "priority": 5,
+    "_comment": "Current max season: S02 - Adjust as needed"
+  }
+]

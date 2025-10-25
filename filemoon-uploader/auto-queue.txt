@@ -1,0 +1,115 @@
+# Auto-Queue File
+# Format: Title|Year|TMDB_ID|Type|Priority
+# Lines starting with # are comments
+# Higher priority = processed first (0-100)
+
+# === EXAMPLES ===
+# Inception|2010|27205|movie|0
+# The Dark Knight|2008|155|movie|5
+# Interstellar|2014|157336|movie|0
+
+# === YOUR QUEUE (add movies below) ===
+
+# === YOUR QUEUE (add movies below) ===
+Inception|2010|27205|movie|0
+Interstellar|2014|157336|movie|0
+The Dark Knight|2008|155|movie|5
+Avatar: The Way of Water|2022|76600|movie|0
+Titanic|1997|597|movie|0
+Jurassic World|2015|135397|movie|0
+The Matrix|1999|603|movie|0
+Avengers: Endgame|2019|299534|movie|0
+Avengers: Infinity War|2018|299536|movie|0
+Spider-Man: No Way Home|2021|634649|movie|0
+Doctor Strange in the Multiverse of Madness|2022|453395|movie|0
+Black Panther: Wakanda Forever|2022|505642|movie|0
+Guardians of the Galaxy Vol. 3|2023|447365|movie|0
+Captain America: Civil War|2016|271110|movie|0
+Iron Man|2008|1726|movie|0
+Thor: Love and Thunder|2022|616037|movie|0
+Deadpool|2016|293660|movie|0
+Logan|2017|263115|movie|0
+The Batman|2022|414906|movie|0
+Joker|2019|475557|movie|0
+The Suicide Squad|2021|436969|movie|0
+Shazam! Fury of the Gods|2023|594767|movie|0
+Man of Steel|2013|49521|movie|0
+Wonder Woman|2017|297762|movie|0
+Aquaman|2018|297802|movie|0
+The Flash|2023|298618|movie|0
+Fast X|2023|385687|movie|0
+F9: The Fast Saga|2021|385128|movie|0
+Transformers: Rise of the Beasts|2023|667538|movie|0
+Bumblebee|2018|424783|movie|0
+Top Gun: Maverick|2022|361743|movie|0
+Mission: Impossible – Dead Reckoning Part One|2023|575264|movie|0
+John Wick: Chapter 4|2023|603692|movie|0
+John Wick: Chapter 3 – Parabellum|2019|458156|movie|0
+Dune: Part Two|2024|693134|movie|0
+Dune|2021|438631|movie|0
+The Hunger Games: The Ballad of Songbirds & Snakes|2023|695721|movie|0
+The Hunger Games: Catching Fire|2013|101299|movie|0
+Harry Potter and the Sorcerer’s Stone|2001|671|movie|0
+Harry Potter and the Deathly Hallows: Part 2|2011|12445|movie|0
+Fantastic Beasts: The Secrets of Dumbledore|2022|338953|movie|0
+The Lord of the Rings: The Fellowship of the Ring|2001|120|movie|0
+The Lord of the Rings: The Return of the King|2003|122|movie|0
+The Hobbit: An Unexpected Journey|2012|49051|movie|0
+The Hobbit: The Battle of the Five Armies|2014|122917|movie|0
+Star Wars: The Force Awakens|2015|140607|movie|0
+Star Wars: The Rise of Skywalker|2019|181812|movie|0
+Rogue One: A Star Wars Story|2016|330459|movie|0
+The Empire Strikes Back|1980|1891|movie|0
+Return of the Jedi|1983|1892|movie|0
+The Phantom Menace|1999|1893|movie|0
+Revenge of the Sith|2005|1895|movie|0
+Solo: A Star Wars Story|2018|348350|movie|0
+The Lion King|2019|420818|movie|0
+Aladdin|2019|420817|movie|0
+Moana|2016|277834|movie|0
+Frozen|2013|109445|movie|0
+Frozen II|2019|330457|movie|0
+Zootopia|2016|269149|movie|0
+Inside Out|2015|150540|movie|0
+Toy Story 4|2019|301528|movie|0
+Cars 3|2017|260514|movie|0
+Elemental|2023|976573|movie|0
+Coco|2017|354912|movie|0
+Encanto|2021|568124|movie|0
+Raya and the Last Dragon|2021|527774|movie|0
+Tangled|2010|38757|movie|0
+Wreck-It Ralph|2012|82690|movie|0
+Big Hero 6|2014|177572|movie|0
+The Incredibles|2004|9806|movie|0
+The Incredibles 2|2018|260513|movie|0
+Spider-Man: Into the Spider-Verse|2018|324857|movie|0
+Spider-Man: Across the Spider-Verse|2023|569094|movie|0
+Venom: Let There Be Carnage|2021|580489|movie|0
+Morbius|2022|526896|movie|0
+The Amazing Spider-Man|2012|1930|movie|0
+The Amazing Spider-Man 2|2014|102382|movie|0
+Batman v Superman: Dawn of Justice|2016|209112|movie|0
+Justice League|2017|141052|movie|0
+Zack Snyder’s Justice League|2021|791373|movie|0
+The Super Mario Bros. Movie|2023|502356|movie|0
+Sonic the Hedgehog 2|2022|675353|movie|0
+Sonic the Hedgehog|2020|454626|movie|0
+Detective Pikachu|2019|447404|movie|0
+Pokémon the Movie: Secrets of the Jungle|2020|664767|movie|0
+Demon Slayer: Mugen Train|2020|635302|movie|0
+One Piece Film: Red|2022|900667|movie|0
+Dragon Ball Super: Super Hero|2022|610150|movie|0
+Jujutsu Kaisen 0|2021|810693|movie|0
+Your Name|2016|372058|movie|0
+Weathering with You|2019|568160|movie|0
+Suzume|2022|916224|movie|0
+Spirited Away|2001|129|movie|0
+Princess Mononoke|1997|128|movie|0
+My Neighbor Totoro|1988|8392|movie|0
+Howl’s Moving Castle|2004|4935|movie|0
+The Boy and the Heron|2023|790459|movie|0
+Attack on Titan: Chronicle|2020|694919|movie|0
+Naruto the Last|2014|372754|movie|0
+
+
+

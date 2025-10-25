@@ -1,0 +1,33 @@
+{
+  "discovery": {
+    "enabled": true,
+    "interval_seconds": 3600,
+    "batch_size": 5,
+    "max_seasons_per_series": 10,
+    "min_seasons_per_series": 1
+  },
+  "quality_filters": {
+    "min_popularity": 5.0,
+    "min_vote_average": 6.0,
+    "min_vote_count": 100,
+    "max_age_years": 15,
+    "excluded_genres": ["Documentary", "News", "Talk Show", "Reality", "Game Show"]
+  },
+  "sources": {
+    "trending_tv": true,
+    "popular_tv": true,
+    "top_rated_tv": true,
+    "on_the_air_tv": true,
+    "airing_today_tv": true
+  },
+  "api": {
+    "base_url": "http://localhost:3001",
+    "timeout_seconds": 30
+  },
+  "logging": {
+    "level": "INFO",
+    "file": "autonomous-discovery.log",
+    "max_size_mb": 10,
+    "backup_count": 5
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "monstermunchers-discord-bot",
+  "version": "1.0.0",
+  "description": "Discord bot for MonsterMunchers streaming community",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "deploy-commands": "node src/deploy-commands.js",
+    "db:migrate": "node src/database/migrate.js",
+    "db:seed": "node src/database/seed.js",
+    "docker:build": "docker build -t monstermunchers-bot .",
+    "docker:run": "docker run -d --env-file .env --name mm-bot monstermunchers-bot",
+    "docker:stop": "docker stop mm-bot && docker rm mm-bot"
+  },
+  "keywords": [
+    "discord",
+    "bot",
+    "streaming",
+    "community"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "discord.js": "^14.16.3",
+    "better-sqlite3": "^11.7.0",
+    "dotenv": "^16.4.7",
+    "node-cron": "^3.0.3"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
+
+
+
+

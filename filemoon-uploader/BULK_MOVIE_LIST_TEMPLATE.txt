@@ -1,0 +1,205 @@
+# 🎬 Bulk Movie Queue Template
+# Copy and paste this into the Queue Manager bulk add section
+# Each line = one movie (system will auto-search torrents)
+
+# === TOP 100 POPULAR MOVIES ===
+
+# Marvel Cinematic Universe
+Iron Man
+The Avengers
+Avengers: Age of Ultron
+Avengers: Infinity War
+Avengers: Endgame
+Captain America: The First Avenger
+Captain America: The Winter Soldier
+Captain America: Civil War
+Thor
+Thor: The Dark World
+Thor: Ragnarok
+Black Panther
+Spider-Man: Homecoming
+Spider-Man: Far From Home
+Spider-Man: No Way Home
+Guardians of the Galaxy
+Guardians of the Galaxy Vol. 2
+Doctor Strange
+Black Widow
+Ant-Man
+Ant-Man and the Wasp
+
+# DC Universe
+The Dark Knight
+The Dark Knight Rises
+Batman Begins
+Man of Steel
+Wonder Woman
+Aquaman
+Shazam
+Joker
+The Batman
+Justice League
+
+# Star Wars
+Star Wars: A New Hope
+Star Wars: The Empire Strikes Back
+Star Wars: Return of the Jedi
+Star Wars: The Phantom Menace
+Star Wars: Attack of the Clones
+Star Wars: Revenge of the Sith
+Star Wars: The Force Awakens
+Star Wars: The Last Jedi
+Star Wars: The Rise of Skywalker
+Rogue One
+Solo: A Star Wars Story
+
+# Harry Potter
+Harry Potter and the Sorcerer's Stone
+Harry Potter and the Chamber of Secrets
+Harry Potter and the Prisoner of Azkaban
+Harry Potter and the Goblet of Fire
+Harry Potter and the Order of the Phoenix
+Harry Potter and the Half-Blood Prince
+Harry Potter and the Deathly Hallows Part 1
+Harry Potter and the Deathly Hallows Part 2
+
+# Lord of the Rings
+The Lord of the Rings: The Fellowship of the Ring
+The Lord of the Rings: The Two Towers
+The Lord of the Rings: The Return of the King
+The Hobbit: An Unexpected Journey
+The Hobbit: The Desolation of Smaug
+The Hobbit: The Battle of the Five Armies
+
+# Christopher Nolan Films
+Inception
+Interstellar
+Tenet
+Dunkirk
+The Prestige
+Memento
+
+# Pixar/Disney Animated
+Toy Story
+Toy Story 2
+Toy Story 3
+Toy Story 4
+Finding Nemo
+Finding Dory
+The Incredibles
+The Incredibles 2
+Up
+WALL-E
+Ratatouille
+Monsters, Inc.
+Monsters University
+Cars
+Cars 2
+Cars 3
+Inside Out
+Coco
+Brave
+Frozen
+Frozen 2
+Moana
+Tangled
+Zootopia
+Big Hero 6
+
+# Classic Action
+The Matrix
+The Matrix Reloaded
+The Matrix Revolutions
+Die Hard
+Terminator 2: Judgment Day
+Gladiator
+The Shawshank Redemption
+Forrest Gump
+Pulp Fiction
+Fight Club
+The Godfather
+The Godfather Part II
+Goodfellas
+Scarface
+Casino
+Heat
+
+# Recent Blockbusters
+Top Gun: Maverick
+Avatar
+Avatar: The Way of Water
+Dune
+Dune: Part Two
+Fast & Furious
+The Fast and the Furious
+2 Fast 2 Furious
+Fast & Furious 6
+Furious 7
+The Fate of the Furious
+F9
+Fast X
+
+# Horror/Thriller
+The Conjuring
+The Conjuring 2
+Insidious
+Get Out
+A Quiet Place
+A Quiet Place Part II
+It
+It Chapter Two
+Hereditary
+Midsommar
+The Shining
+The Exorcist
+
+# Comedy
+The Hangover
+Superbad
+Step Brothers
+Anchorman
+Bridesmaids
+Knives Out
+Glass Onion
+The Grand Budapest Hotel
+Jojo Rabbit
+
+# Sci-Fi
+Arrival
+Ex Machina
+Blade Runner 2049
+Edge of Tomorrow
+Prometheus
+Alien
+Aliens
+District 9
+Elysium
+Gravity
+The Martian
+
+# === FAMILY FRIENDLY ===
+Shrek
+Shrek 2
+Shrek the Third
+Shrek Forever After
+Kung Fu Panda
+Kung Fu Panda 2
+Kung Fu Panda 3
+Despicable Me
+Despicable Me 2
+Despicable Me 3
+Minions
+Minions: The Rise of Gru
+The Lion King
+The Lion King (2019)
+Aladdin
+Beauty and the Beast
+The Little Mermaid
+Mulan
+Encanto
+Turning Red
+
+# === ADD YOUR OWN BELOW ===
+# (One movie title per line)
+
+
+

@@ -1,0 +1,14 @@
+This is a test file to verify static file serving works correctly in Create React App dev server.
+
+
+
+
+
+
+
+
+
+
+
+
+
